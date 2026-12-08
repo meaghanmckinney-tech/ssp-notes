@@ -1,0 +1,2899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SSP Classroom Anecdotal Notes & Tracking</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & Plus Jakarta Sans Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #faf7f2;
+      color: #463f3a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #dcd3c6;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #c5b9a8;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+    /* Print formatting for IEP / Team Reports */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      body.is-locked #appRootContainer {
+        display: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      #mainScrollArea {
+        overflow: visible !important;
+        height: auto !important;
+      }
+      .note-card {
+        break-inside: avoid;
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        margin-bottom: 12px !important;
+      }
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col bg-[#faf7f2] text-[#463f3a]">
+
+  <!-- ===================================================================== -->
+  <!-- PRIVACY LOCK SCREEN OVERLAY (Covers workspace when iPad is unattended) -->
+  <!-- ===================================================================== -->
+  <div id="privacyLockOverlay" class="fixed inset-0 z-[100] hidden bg-[#3d3834] text-[#faf7f2] flex flex-col items-center justify-center p-6 select-none no-print">
+    <div class="w-full max-w-sm flex flex-col items-center text-center">
+      <div class="w-16 h-16 rounded-2xl bg-[#74937c]/20 border border-[#74937c]/40 flex items-center justify-center text-[#a3bfa8] mb-4 shadow-lg">
+        <i data-lucide="lock" class="w-8 h-8"></i>
+      </div>
+      <div id="lockScreenClock" class="text-3xl font-display font-bold tracking-tight text-[#fffdf9] mb-1">10:30 AM</div>
+      <div id="lockScreenDate" class="text-xs font-medium text-[#c5b9a8] mb-5">SSP Classroom Logbook • Screen Locked</div>
+
+      <p class="text-sm text-[#e8e0d5] mb-4">Enter your 4-digit Classroom PIN to resume</p>
+
+      <!-- 4 PIN Dots -->
+      <div id="pinDotsContainer" class="flex items-center justify-center gap-4 mb-2">
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-[#a89c8e] transition-all"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-[#a89c8e] transition-all"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-[#a89c8e] transition-all"></span>
+        <span class="pin-dot w-4 h-4 rounded-full border-2 border-[#a89c8e] transition-all"></span>
+      </div>
+      <div id="pinErrorText" class="h-5 text-xs font-medium text-[#e29587] mb-4"></div>
+
+      <!-- iPad-friendly Touch Keypad -->
+      <div class="grid grid-cols-3 gap-3 w-full max-w-[270px]">
+        <button type="button" onclick="pressPinDigit('1')" class="h-16 rounded-2xl bg-[#4d4641] hover:bg-[#5c544e] active:bg-[#74937c] text-2xl font-semibold text-[#fffdf9] transition shadow-sm">1</button>
+        <button type="button" onclick="pressPinDigit('2')" class="h-16 rounded-2xl bg-[#4d4641] hover:bg-[#5c544e] active:bg-[#74937c] text-2xl font-semibold text-[#fffdf9] transition shadow-sm">2</button>
+        <button type="button" onclick="pressPinDigit('3')" class="h-16 rounded-2xl bg-[#4d4641] hover:bg-[#5c544e] active:bg-[#74937c] text-2xl font-semibold text-[#fffdf9] transition shadow-sm">3</button>
+        <button type="button" onclick="pressPinDigit('4')" class="h-16 rounded-2xl bg-[#4d4641] hover:bg-[#5c544e] active:bg-[#74937c] text-2xl font-semibold text-[#fffdf9] transition shadow-sm">4</button>
+        <button type="button" onclick="pressPinDigit('5')" class="h-16 rounded-2xl bg-[#4d4641] hover:bg-[#5c544e] active:bg-[#74937c] text-2xl font-semibold text-[#fffdf9] transition shadow-sm">5</button>
+        <button type="button" onclick="pressPinDigit('6')" class="h-16 rounded-2xl bg-[#4d4641] hover:bg-[#5c544e] active:bg-[#74937c] text-2xl font-semibold text-[#fffdf9] transition shadow-sm">6</button>
+        <button type="button" onclick="pressPinDigit('7')" class="h-16 rounded-2xl bg-[#4d4641] hover:bg-[#5c544e] active:bg-[#74937c] text-2xl font-semibold text-[#fffdf9] transition shadow-sm">7</button>
+        <button type="button" onclick="pressPinDigit('8')" class="h-16 rounded-2xl bg-[#4d4641] hover:bg-[#5c544e] active:bg-[#74937c] text-2xl font-semibold text-[#fffdf9] transition shadow-sm">8</button>
+        <button type="button" onclick="pressPinDigit('9')" class="h-16 rounded-2xl bg-[#4d4641] hover:bg-[#5c544e] active:bg-[#74937c] text-2xl font-semibold text-[#fffdf9] transition shadow-sm">9</button>
+        <button type="button" onclick="clearPinEntry()" class="h-16 rounded-2xl bg-[#4d4641]/60 hover:bg-[#5c544e] text-xs font-semibold uppercase tracking-wider text-[#d5cabd] transition">Clear</button>
+        <button type="button" onclick="pressPinDigit('0')" class="h-16 rounded-2xl bg-[#4d4641] hover:bg-[#5c544e] active:bg-[#74937c] text-2xl font-semibold text-[#fffdf9] transition shadow-sm">0</button>
+        <button type="button" onclick="backspacePinEntry()" class="h-16 rounded-2xl bg-[#4d4641]/60 hover:bg-[#5c544e] text-[#d5cabd] flex items-center justify-center transition" aria-label="Backspace">
+          <i data-lucide="delete" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <p id="defaultPinHint" class="mt-6 text-[11px] text-[#a89c8e]">Default PIN is <span class="font-mono text-[#e8e0d5]">1234</span> (changeable in Settings)</p>
+    </div>
+  </div>
+
+  <!-- Mobile / Portrait iPad Backdrop for Drawer -->
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-[#3d3834]/35 z-30 hidden lg:hidden backdrop-blur-xs transition-opacity" onclick="toggleSidebar(false)"></div>
+
+  <!-- Main Workspace Container (Hidden completely when locked) -->
+  <div id="appRootContainer" class="flex-1 flex overflow-hidden relative">
+
+    <!-- =================================================================== -->
+    <!-- LEFT SIDEBAR: CLASSROOM ROSTER & QUICK NAVIGATION                   -->
+    <!-- =================================================================== -->
+    <aside id="rosterSidebar" class="no-print fixed lg:static inset-y-0 left-0 z-40 w-80 bg-[#fffdf9] border-r border-[#e8e0d5] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl lg:shadow-none">
+      <!-- App Brand Header -->
+      <div class="p-4 border-b border-[#efe8de] flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#74937c] text-[#fffdf9] flex items-center justify-center shadow-xs">
+            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="font-display font-bold text-base text-[#3d3834] leading-tight">SSP Logbook</h1>
+            <p class="text-[11px] text-stone-500 font-medium">Anecdotal & IEP Tracker</p>
+          </div>
+        </div>
+        <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-xl text-stone-500 hover:bg-[#f3ede4]" aria-label="Close Roster">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Roster Search & Add Student -->
+      <div class="p-3 border-b border-[#efe8de] space-y-2.5 bg-[#faf7f2]/70">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="rosterSearchInput" type="text" placeholder="Find student..." oninput="renderSidebarRoster()" class="w-full pl-9 pr-3 py-2 bg-[#fffdf9] border border-[#e3d9cc] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#74937c] focus:border-[#74937c] transition" />
+        </div>
+        <button type="button" onclick="openAddStudentModal()" class="w-full py-2.5 px-3 bg-[#74937c] hover:bg-[#62806a] active:bg-[#536d5a] text-[#fffdf9] rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition cursor-pointer">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>Add Student</span>
+        </button>
+      </div>
+
+      <!-- Student Roster List -->
+      <div class="flex-1 overflow-y-auto p-2.5 space-y-1" id="rosterListContainer">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Sidebar Footer: Lock, Cloud Sync & Backup -->
+      <div class="p-3 border-t border-[#efe8de] bg-[#faf7f2] space-y-2">
+        <button type="button" onclick="lockScreen()" class="w-full py-2.5 px-3 bg-[#4d4641] hover:bg-[#3d3834] text-[#fffdf9] rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition cursor-pointer">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-[#a3bfa8]"></i>
+          <span>Lock iPad / Screen Now</span>
+        </button>
+        <button type="button" onclick="openSettingsModal()" class="w-full py-2 px-3 bg-[#fffdf9] hover:bg-[#f3ede4] border border-[#e3d9cc] rounded-xl text-xs font-medium text-stone-600 flex items-center justify-between transition cursor-pointer">
+          <span class="flex items-center gap-2">
+            <i data-lucide="cloud" class="w-3.5 h-3.5 text-[#74937c]"></i>
+            <span>Sync, Lock & Settings</span>
+          </span>
+          <span id="sidebarSyncBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#f3ede4] text-stone-500">Local</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- RIGHT MAIN WORKSPACE: HEADER, QUICK CAPTURE & TIMELINE              -->
+    <!-- =================================================================== -->
+    <div class="flex-1 flex flex-col min-w-0 bg-[#faf7f2]">
+
+      <!-- Top Context Bar -->
+      <header class="no-print bg-[#fffdf9] border-b border-[#e8e0d5] px-4 py-3 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-[#f3ede4] hover:bg-[#e8e0d5] text-[#463f3a] shrink-0" aria-label="Open Student Roster">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </button>
+          <div id="headerAvatar" class="w-10 h-10 rounded-xl bg-[#e9f0ea] text-[#5c7863] font-display font-bold flex items-center justify-center text-sm shrink-0">
+            ALL
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 id="headerStudentName" class="font-display font-bold text-lg text-[#3d3834] truncate">All SSP Students</h2>
+              <span id="headerStudentGrade" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[#f3ede4] text-stone-600">Class Feed</span>
+            </div>
+            <p id="headerStudentSubtitle" class="text-xs text-stone-500 truncate">Showing chronological observations across your entire classroom</p>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Cloud Sync Pill -->
+          <button type="button" id="headerSyncStatusBtn" onclick="openSettingsModal()" class="hidden md:inline-flex py-2 px-3 bg-[#faf7f2] hover:bg-[#f3ede4] border border-[#e3d9cc] rounded-xl text-xs font-semibold text-stone-600 items-center gap-1.5 transition cursor-pointer" title="Configure Multi-Device Cloud Sync">
+            <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+            <span id="headerSyncText">Local Only</span>
+          </button>
+
+          <button type="button" id="editStudentBtn" onclick="openEditStudentModal()" class="hidden py-2 px-3 bg-[#fffdf9] hover:bg-[#f3ede4] border border-[#e3d9cc] rounded-xl text-xs font-semibold text-[#463f3a] items-center gap-1.5 transition cursor-pointer">
+            <i data-lucide="file-pen-line" class="w-3.5 h-3.5 text-[#74937c]"></i>
+            <span class="hidden sm:inline">IEP / Profile</span>
+          </button>
+          <button type="button" onclick="exportFilteredCSV()" class="py-2 px-3 bg-[#fffdf9] hover:bg-[#f3ede4] border border-[#e3d9cc] rounded-xl text-xs font-semibold text-[#463f3a] flex items-center gap-1.5 transition cursor-pointer" title="Export filtered notes to CSV">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-stone-500"></i>
+            <span class="hidden md:inline">CSV</span>
+          </button>
+          <button type="button" onclick="printReport()" class="py-2 px-3 bg-[#fffdf9] hover:bg-[#f3ede4] border border-[#e3d9cc] rounded-xl text-xs font-semibold text-[#463f3a] flex items-center gap-1.5 transition cursor-pointer" title="Print or Save PDF for IEP Binder">
+            <i data-lucide="printer" class="w-3.5 h-3.5 text-stone-500"></i>
+            <span class="hidden md:inline">Print / PDF</span>
+          </button>
+          <button type="button" onclick="lockScreen()" class="py-2 px-3 bg-[#4d4641] hover:bg-[#3d3834] text-[#fffdf9] rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-xs transition cursor-pointer" title="Lock screen when stepping away (Ctrl/Cmd + L)">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-[#a3bfa8]"></i>
+            <span class="hidden sm:inline">Lock</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Content Area -->
+      <main id="mainScrollArea" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+        <div class="max-w-4xl mx-auto space-y-5">
+
+          <!-- Print-Only Document Header -->
+          <div class="hidden print-only border-b-2 border-stone-800 pb-3 mb-4">
+            <h1 class="text-xl font-bold text-stone-900">SSP Student Anecdotal & Support Log</h1>
+            <p id="printReportMeta" class="text-xs text-stone-600 mt-1"></p>
+          </div>
+
+          <!-- =============================================================== -->
+          <!-- STUDENT IEP / SUPPORT AT-A-GLANCE CARD (Shown for 1 student)    -->
+          <!-- =============================================================== -->
+          <section id="studentProfileCard" class="hidden bg-[#fffdf9] rounded-2xl border border-[#e8e0d5] shadow-xs overflow-hidden">
+            <div class="px-4 py-3 bg-[#e9f0ea]/70 border-b border-[#d5e0d7] flex items-center justify-between cursor-pointer" onclick="toggleProfileDrawer()">
+              <div class="flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-[#5c7863]"></i>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#4a6350]">IEP Goals, Accommodations & Support Plan</h3>
+              </div>
+              <button type="button" class="text-xs font-semibold text-[#5c7863] flex items-center gap-1">
+                <span id="profileDrawerToggleText">Hide</span>
+                <i id="profileDrawerChevron" data-lucide="chevron-up" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div id="studentProfileBody" class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-[#faf7f2] border border-[#efe8de]">
+                <span class="font-bold text-stone-500 uppercase tracking-wider text-[10px] block mb-1">Active IEP Focus / Goals</span>
+                <p id="profileIepGoals" class="text-[#463f3a] leading-relaxed whitespace-pre-line">No IEP goals listed yet.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-[#faf7f2] border border-[#efe8de]">
+                <span class="font-bold text-stone-500 uppercase tracking-wider text-[10px] block mb-1">Key Accommodations</span>
+                <p id="profileAccommodations" class="text-[#463f3a] leading-relaxed whitespace-pre-line">No accommodations listed yet.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-[#fbf2ef]/80 border border-[#efd7d0]">
+                <span class="font-bold text-[#9e5b52] uppercase tracking-wider text-[10px] block mb-1">Known Triggers / Antecedents</span>
+                <p id="profileTriggers" class="text-[#463f3a] leading-relaxed whitespace-pre-line">None recorded.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-[#e9f0ea]/60 border border-[#d5e0d7]">
+                <span class="font-bold text-[#53705a] uppercase tracking-wider text-[10px] block mb-1">Effective Calming & Regulation Strategies</span>
+                <p id="profileStrategies" class="text-[#463f3a] leading-relaxed whitespace-pre-line">None recorded.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- QUICK CAPTURE COMPOSER CARD (10-Second Entry)                   -->
+          <!-- =============================================================== -->
+          <section id="composerCard" class="no-print bg-[#fffdf9] rounded-2xl border border-[#e3d9cc] shadow-xs p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#efe8de] pb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#74937c]"></span>
+                <h3 id="composerTitle" class="font-display font-bold text-sm text-[#3d3834]">Quick Observation Entry</h3>
+              </div>
+
+              <!-- 4 Flexible Entry Mode Tabs -->
+              <div class="flex flex-wrap items-center gap-1.5 bg-[#f3ede4] p-1 rounded-xl" role="tablist">
+                <button type="button" onclick="setEntryMode('anecdotal')" data-mode="anecdotal" class="mode-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-[#fffdf9] text-[#5c7863] shadow-xs">
+                  Anecdotal
+                </button>
+                <button type="button" onclick="setEntryMode('abc')" data-mode="abc" class="mode-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-stone-600 hover:text-[#3d3834]">
+                  ABC Behavior
+                </button>
+                <button type="button" onclick="setEntryMode('skill')" data-mode="skill" class="mode-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-stone-600 hover:text-[#3d3834]">
+                  Skill / Prompt
+                </button>
+                <button type="button" onclick="setEntryMode('contact')" data-mode="contact" class="mode-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-stone-600 hover:text-[#3d3834]">
+                  Home / Team
+                </button>
+              </div>
+            </div>
+
+            <!-- Student Multi-Select Pill Bar -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Student(s) Observed <span class="font-normal normal-case text-stone-400">(tap multiple for peer/group notes)</span></label>
+                <button type="button" onclick="clearComposerStudents()" class="text-[11px] font-medium text-[#5c7863] hover:underline">Clear selection</button>
+              </div>
+              <div id="composerStudentChips" class="flex flex-wrap gap-1.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Date, Time & Classroom Context Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-stone-500 mb-1">Date</label>
+                <input type="date" id="entryDateInput" class="w-full px-3 py-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs font-medium text-[#463f3a] focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-stone-500 mb-1">Time</label>
+                <input type="time" id="entryTimeInput" class="w-full px-3 py-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs font-medium text-[#463f3a] focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-stone-500 mb-1">Setting / Activity</label>
+                <select id="entrySettingSelect" class="w-full px-3 py-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs font-medium text-[#463f3a] focus:outline-none focus:ring-2 focus:ring-[#74937c]">
+                  <option value="Morning Arrival / Circle">Morning Arrival / Circle</option>
+                  <option value="Small Group Instruction">Small Group Instruction</option>
+                  <option value="1-on-1 Support">1-on-1 Support</option>
+                  <option value="Independent Work">Independent Work</option>
+                  <option value="Transition">Transition</option>
+                  <option value="Sensory / Calming Space">Sensory / Calming Space</option>
+                  <option value="Lunch / Recess">Lunch / Recess</option>
+                  <option value="Specialist / Gym / Art">Specialist / Gym / Art</option>
+                  <option value="Life Skills / Community">Life Skills / Community</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- MODE 1: STANDARD ANECDOTAL FIELD + ONE-TAP STEMS -->
+            <div id="modeFieldsAnecdotal" class="space-y-2.5">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500">One-Tap Stems</span>
+                  <button type="button" onclick="toggleAddStemInput()" class="text-[11px] font-semibold text-[#5c7863] hover:text-[#465e4c] flex items-center gap-0.5 cursor-pointer">
+                    <i data-lucide="plus" class="w-3 h-3"></i> New Stem
+                  </button>
+                </div>
+                <div id="quickStemsContainer" class="flex flex-wrap gap-1.5">
+                  <!-- Populated dynamically -->
+                </div>
+                <div id="newStemCreator" class="hidden mt-2 flex items-center gap-2">
+                  <input type="text" id="newStemInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomStem();}" placeholder="e.g., Used calm-down corner independently when frustrated" class="flex-1 px-3 py-1.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+                  <button type="button" onclick="addCustomStem()" class="px-3 py-1.5 bg-[#74937c] text-[#fffdf9] rounded-xl text-xs font-semibold hover:bg-[#62806a]">Save Stem</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="anecdotalTextInput" class="block text-[11px] font-semibold text-stone-500 mb-1">Objective Observation <span class="text-stone-400 font-normal">(Tip: Use iPad keyboard mic for voice-to-text)</span></label>
+                <textarea id="anecdotalTextInput" rows="3" placeholder="Record what you observed objectively (what the student did, said, or accomplished)..." class="w-full p-3 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-sm text-[#3d3834] placeholder-stone-400 focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c] leading-relaxed"></textarea>
+              </div>
+            </div>
+
+            <!-- MODE 2: ABC BEHAVIOR FIELDS -->
+            <div id="modeFieldsAbc" class="hidden space-y-3 bg-[#fbf2ef]/70 p-3.5 rounded-xl border border-[#efd7d0]">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#9e5b52] uppercase tracking-wider mb-1">A — Antecedent (Before)</label>
+                  <textarea id="abcAntecedentInput" rows="2" placeholder="What happened right before? (e.g., transition warning, peer took toy, task demand)" class="w-full p-2.5 bg-[#fffdf9] border border-[#e6c9c1] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#c47d73]"></textarea>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#9e5b52] uppercase tracking-wider mb-1">B — Behavior (Observable)</label>
+                  <textarea id="abcBehaviorInput" rows="2" placeholder="Exact observable actions/words (e.g., dropped to floor, covered ears, yelled)" class="w-full p-2.5 bg-[#fffdf9] border border-[#e6c9c1] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#c47d73]"></textarea>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#9e5b52] uppercase tracking-wider mb-1">C — Consequence / Response</label>
+                  <textarea id="abcConsequenceInput" rows="2" placeholder="Staff response & recovery (e.g., offered visual break card, returned to desk in 4m)" class="w-full p-2.5 bg-[#fffdf9] border border-[#e6c9c1] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#c47d73]"></textarea>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-stone-600">Intensity:</span>
+                  <select id="abcIntensitySelect" class="px-2.5 py-1.5 bg-[#fffdf9] border border-[#e6c9c1] rounded-lg text-xs font-medium">
+                    <option value="Mild / Low">Mild / Low</option>
+                    <option value="Moderate">Moderate</option>
+                    <option value="High / Escalated">High / Escalated</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold text-stone-600">Duration:</span>
+                  <input type="text" id="abcDurationInput" placeholder="e.g. 3 mins" class="w-28 px-2.5 py-1.5 bg-[#fffdf9] border border-[#e6c9c1] rounded-lg text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <!-- MODE 3: SKILL & PROMPTING CHECK FIELDS -->
+            <div id="modeFieldsSkill" class="hidden space-y-3 bg-[#e9f0ea]/60 p-3.5 rounded-xl border border-[#d5e0d7]">
+              <div>
+                <label class="block text-[11px] font-bold text-[#4a6350] uppercase tracking-wider mb-1.5">Prompting / Independence Level</label>
+                <div class="flex flex-wrap gap-1.5" id="promptLevelChips">
+                  <button type="button" onclick="selectPromptLevel('Independent')" data-prompt="Independent" class="prompt-chip px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#74937c] bg-[#74937c] text-[#fffdf9] transition cursor-pointer">Independent</button>
+                  <button type="button" onclick="selectPromptLevel('Visual / Gestural')" data-prompt="Visual / Gestural" class="prompt-chip px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#d5e0d7] bg-[#fffdf9] text-[#463f3a] hover:bg-[#f3ede4] transition cursor-pointer">Visual / Gestural</button>
+                  <button type="button" onclick="selectPromptLevel('Verbal Prompt')" data-prompt="Verbal Prompt" class="prompt-chip px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#d5e0d7] bg-[#fffdf9] text-[#463f3a] hover:bg-[#f3ede4] transition cursor-pointer">Verbal Prompt</button>
+                  <button type="button" onclick="selectPromptLevel('Partial Physical')" data-prompt="Partial Physical" class="prompt-chip px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#d5e0d7] bg-[#fffdf9] text-[#463f3a] hover:bg-[#f3ede4] transition cursor-pointer">Partial Physical</button>
+                  <button type="button" onclick="selectPromptLevel('Full Physical / HOH')" data-prompt="Full Physical / HOH" class="prompt-chip px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#d5e0d7] bg-[#fffdf9] text-[#463f3a] hover:bg-[#f3ede4] transition cursor-pointer">Full Physical / HOH</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-semibold text-stone-600 mb-1">Accuracy / Trials (Optional)</label>
+                  <input type="text" id="skillScoreInput" placeholder="e.g. 4/5 trials or 80%" class="w-full px-3 py-2 bg-[#fffdf9] border border-[#d5e0d7] rounded-xl text-xs" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-semibold text-stone-600 mb-1">Target Skill & Observation</label>
+                  <input type="text" id="skillNoteInput" placeholder="e.g. Matched sight words using AAC device with 1 gestural prompt" class="w-full px-3 py-2 bg-[#fffdf9] border border-[#d5e0d7] rounded-xl text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <!-- MODE 4: HOME / TEAM COMMUNICATION LOG -->
+            <div id="modeFieldsContact" class="hidden space-y-3 bg-[#f3eef6]/70 p-3.5 rounded-xl border border-[#e3d9e8]">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold text-[#6e5a78] uppercase tracking-wider">Method:</span>
+                <div class="flex flex-wrap gap-1.5" id="contactTypeChips">
+                  <button type="button" onclick="selectContactType('Parent Phone Call')" data-contact="Parent Phone Call" class="contact-chip px-3 py-1 rounded-xl text-xs font-semibold border border-[#8e7899] bg-[#8e7899] text-[#fffdf9] cursor-pointer">Parent Phone Call</button>
+                  <button type="button" onclick="selectContactType('Home-School Book / Email')" data-contact="Home-School Book / Email" class="contact-chip px-3 py-1 rounded-xl text-xs font-semibold border border-[#e3d9e8] bg-[#fffdf9] text-[#463f3a] cursor-pointer">Home-School Book / Email</button>
+                  <button type="button" onclick="selectContactType('EA / Support Staff Sync')" data-contact="EA / Support Staff Sync" class="contact-chip px-3 py-1 rounded-xl text-xs font-semibold border border-[#e3d9e8] bg-[#fffdf9] text-[#463f3a] cursor-pointer">EA / Support Staff Sync</button>
+                  <button type="button" onclick="selectContactType('OT / SLP / Specialist')" data-contact="OT / SLP / Specialist" class="contact-chip px-3 py-1 rounded-xl text-xs font-semibold border border-[#e3d9e8] bg-[#fffdf9] text-[#463f3a] cursor-pointer">OT / SLP / Specialist</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Communication Summary</label>
+                <textarea id="contactNoteInput" rows="2" placeholder="Summarize key points discussed, updates from home, or agreed next steps..." class="w-full p-2.5 bg-[#fffdf9] border border-[#e3d9e8] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#8e7899]"></textarea>
+              </div>
+            </div>
+
+            <!-- Category Domain Tags + Custom Tag Creator -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-bold uppercase tracking-wider text-stone-500">Domain / IEP Tags</label>
+                <button type="button" onclick="toggleCustomTagInput()" class="text-[11px] font-semibold text-[#5c7863] hover:text-[#465e4c] flex items-center gap-0.5 cursor-pointer">
+                  <i data-lucide="plus" class="w-3 h-3"></i> Custom Tag
+                </button>
+              </div>
+              <div id="categoryTagsContainer" class="flex flex-wrap gap-1.5">
+                <!-- Populated dynamically -->
+              </div>
+              <div id="customTagCreator" class="hidden mt-2 flex items-center gap-2">
+                <input type="text" id="newCustomTagInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTag();}" placeholder="New tag name (e.g., AAC Device, Fine Motor)" class="flex-1 px-3 py-1.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+                <button type="button" onclick="addCustomTag()" class="px-3 py-1.5 bg-[#74937c] text-[#fffdf9] rounded-xl text-xs font-semibold hover:bg-[#62806a]">Add</button>
+              </div>
+            </div>
+
+            <!-- Follow-Up Action Description Input (Revealed when Flagged) -->
+            <div id="followUpDetailContainer" class="hidden p-3 rounded-xl bg-[#fbf5e8] border border-[#e8d5b0] space-y-1.5">
+              <label for="followUpActionInput" class="block text-[11px] font-bold uppercase tracking-wider text-[#85622c]">Follow-Up Action Item (Optional)</label>
+              <input type="text" id="followUpActionInput" placeholder="e.g., Email OT about sensory headphones, Update visual schedule..." class="w-full px-3 py-2 bg-[#fffdf9] border border-[#e3c896] rounded-xl text-xs text-[#463f3a] focus:outline-none focus:ring-2 focus:ring-[#c9a25e]" />
+            </div>
+
+            <!-- Composer Footer Actions -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#efe8de]">
+              <button type="button" id="flagToggleBtn" onclick="toggleComposerFlag()" class="px-3 py-2 rounded-xl border border-[#e3d9cc] bg-[#faf7f2] text-stone-600 hover:bg-[#f3ede4] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                <span>Flag for Follow-Up</span>
+              </button>
+
+              <div class="flex items-center gap-2 ml-auto">
+                <button type="button" id="cancelEditNoteBtn" onclick="resetComposer()" class="hidden px-3.5 py-2 rounded-xl border border-[#e3d9cc] text-xs font-semibold text-stone-600 hover:bg-[#f3ede4] cursor-pointer">
+                  Cancel Edit
+                </button>
+                <input type="hidden" id="editingNoteId" value="" />
+                <button type="button" onclick="saveObservation()" class="px-5 py-2.5 rounded-xl bg-[#74937c] hover:bg-[#62806a] active:bg-[#536d5a] text-[#fffdf9] text-sm font-semibold shadow-xs flex items-center gap-2 transition cursor-pointer">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                  <span id="saveNoteBtnLabel">Save Observation</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- OPEN FOLLOW-UP ACTION CHECKLIST BANNER                          -->
+          <!-- =============================================================== -->
+          <section id="followUpChecklistSection" class="hidden no-print bg-[#fbf5e8]/90 rounded-2xl border border-[#e8d5b0] p-4 shadow-xs">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2">
+                <i data-lucide="list-todo" class="w-4 h-4 text-[#966e30]"></i>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#7a5824]">Open Follow-Up Action Items</h3>
+              </div>
+              <span id="openFollowUpCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#f2e2c2] text-[#7a5824]">0</span>
+            </div>
+            <div id="followUpChecklistItems" class="space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- FILTER BAR & PATTERN SNAPSHOT                                   -->
+          <!-- =============================================================== -->
+          <section class="no-print bg-[#fffdf9] rounded-2xl border border-[#e8e0d5] p-4 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                <div class="relative flex-1">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="timelineSearchInput" oninput="applyFilters()" placeholder="Search notes, ABC behaviors, or follow-ups..." class="w-full pl-8 pr-3 py-1.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="filterTagSelect" onchange="applyFilters()" class="px-2.5 py-1.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs font-medium text-[#463f3a] focus:outline-none focus:ring-2 focus:ring-[#74937c]">
+                  <option value="ALL">All Tags</option>
+                </select>
+
+                <select id="filterTypeSelect" onchange="applyFilters()" class="px-2.5 py-1.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs font-medium text-[#463f3a] focus:outline-none focus:ring-2 focus:ring-[#74937c]">
+                  <option value="ALL">All Entry Types</option>
+                  <option value="anecdotal">Anecdotal Only</option>
+                  <option value="abc">ABC Behavior Only</option>
+                  <option value="skill">Skill / Prompt Only</option>
+                  <option value="contact">Home / Team Contact</option>
+                </select>
+
+                <button type="button" id="filterFlaggedBtn" onclick="toggleFlagFilter()" class="px-3 py-1.5 rounded-xl border border-[#e3d9cc] bg-[#faf7f2] text-stone-600 hover:bg-[#f3ede4] text-xs font-medium flex items-center gap-1 transition cursor-pointer">
+                  <i data-lucide="flag" class="w-3 h-3"></i>
+                  <span>Flagged</span>
+                </button>
+
+                <button type="button" onclick="resetFilters()" class="px-2.5 py-1.5 text-xs font-medium text-stone-400 hover:text-stone-700 cursor-pointer">
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <!-- Optional Date Range Filter Row -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#efe8de] text-xs">
+              <div class="flex flex-wrap items-center gap-2 text-stone-500">
+                <span class="font-medium">Date range:</span>
+                <input type="date" id="filterDateFrom" onchange="applyFilters()" class="px-2 py-1 bg-[#faf7f2] border border-[#e3d9cc] rounded-lg text-xs text-[#463f3a]" />
+                <span>to</span>
+                <input type="date" id="filterDateTo" onchange="applyFilters()" class="px-2 py-1 bg-[#faf7f2] border border-[#e3d9cc] rounded-lg text-xs text-[#463f3a]" />
+              </div>
+              <div id="timelineCountLabel" class="text-xs font-semibold text-stone-500">
+                0 observations
+              </div>
+            </div>
+
+            <!-- Pattern Snapshot Visual Bars -->
+            <div id="patternSnapshotBox" class="pt-2 border-t border-[#efe8de]">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Pattern Snapshot (Filtered View)</span>
+              </div>
+              <div id="patternBarsContainer" class="flex flex-wrap gap-2">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- CHRONOLOGICAL NOTES FEED                                        -->
+          <!-- =============================================================== -->
+          <section id="notesTimelineContainer" class="space-y-3 pb-10">
+            <!-- Populated dynamically -->
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADD / EDIT STUDENT & BULK PASTE CLASS LIST                   -->
+  <!-- ===================================================================== -->
+  <div id="studentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3d3834]/45 backdrop-blur-xs p-4">
+    <div class="bg-[#fffdf9] rounded-2xl border border-[#e8e0d5] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#efe8de] flex items-center justify-between">
+        <h3 id="studentModalTitle" class="font-display font-bold text-base text-[#3d3834]">Add Student to SSP Roster</h3>
+        <button type="button" onclick="closeStudentModal()" class="p-1.5 rounded-lg text-stone-400 hover:bg-[#f3ede4]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Mode Switcher (Only visible when adding new students) -->
+      <div id="addStudentModeTabs" class="px-5 pt-3 bg-[#faf7f2] border-b border-[#efe8de]">
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#f0e9df] rounded-xl mb-3">
+          <button type="button" id="tabSingleStudentBtn" onclick="switchAddStudentMode('single')" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-[#fffdf9] text-[#5c7863] shadow-xs transition cursor-pointer">
+            Single Student + IEP Profile
+          </button>
+          <button type="button" id="tabBulkStudentBtn" onclick="switchAddStudentMode('bulk')" class="py-1.5 px-3 rounded-lg text-xs font-semibold text-stone-600 hover:text-[#3d3834] transition cursor-pointer">
+            Bulk Paste Class List
+          </button>
+        </div>
+      </div>
+
+      <!-- Single Student Form -->
+      <form id="singleStudentForm" onsubmit="handleSaveStudent(event)" class="p-5 overflow-y-auto space-y-4 text-sm">
+        <input type="hidden" id="editStudentIdInput" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-[#463f3a] mb-1">Student Name or Initials *</label>
+            <input type="text" id="studentNameInput" required placeholder="e.g., Maya L. or M.L." class="w-full px-3 py-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-sm focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#463f3a] mb-1">Grade / Room</label>
+            <input type="text" id="studentGradeInput" placeholder="e.g., Gr. 3" class="w-full px-3 py-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-sm focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#463f3a] mb-1">Active IEP Goals / Focus Areas</label>
+          <textarea id="studentIepInput" rows="2" placeholder="e.g., Use visual schedule to transition between tasks; initiate peer play 2x daily" class="w-full p-2.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#463f3a] mb-1">Key Classroom Accommodations</label>
+          <textarea id="studentAccommInput" rows="2" placeholder="e.g., Noise-canceling headphones, First/Then board, chunked instructions, sensory seat" class="w-full p-2.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#9e5b52] mb-1">Known Triggers</label>
+            <textarea id="studentTriggersInput" rows="2" placeholder="e.g., Loud fire alarms, sudden schedule changes" class="w-full p-2.5 bg-[#fbf2ef]/60 border border-[#efd7d0] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#c47d73]"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#53705a] mb-1">Calming Strategies</label>
+            <textarea id="studentStrategiesInput" rows="2" placeholder="e.g., Weighted lap pad, 3-minute timer, deep pressure" class="w-full p-2.5 bg-[#e9f0ea]/60 border border-[#d5e0d7] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#74937c]"></textarea>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-[#efe8de] flex items-center justify-between">
+          <button type="button" id="deleteStudentBtn" onclick="confirmDeleteStudent()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-[#9e5b52] hover:bg-[#fbf2ef] cursor-pointer">
+            Remove Student
+          </button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-[#e3d9cc] text-xs font-semibold text-stone-600 hover:bg-[#f3ede4] cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] text-xs font-semibold shadow-xs cursor-pointer">Save Student</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Bulk Paste Class List Form -->
+      <div id="bulkStudentForm" class="hidden p-5 overflow-y-auto space-y-4 text-sm">
+        <div class="p-3 rounded-xl bg-[#e9f0ea]/70 border border-[#d5e0d7] text-xs text-[#465e4c] leading-relaxed">
+          Paste your roster below—<strong>one student per line</strong>. You can optionally add a grade or room after a dash (e.g., <code class="font-mono bg-[#fffdf9] px-1 rounded">Liam T. - Gr. 2</code>). You can add IEP goals to individual students anytime later.
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#463f3a] mb-1">Student List (One per line)</label>
+          <textarea id="bulkStudentTextarea" rows="7" placeholder="Maya L. - Gr. 3&#10;Noah K. - Gr. 2&#10;Samira P. - Gr. 4&#10;Leo M." class="w-full p-3 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-sm focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c] leading-relaxed"></textarea>
+        </div>
+        <div class="pt-3 border-t border-[#efe8de] flex items-center justify-end gap-2">
+          <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-[#e3d9cc] text-xs font-semibold text-stone-600 hover:bg-[#f3ede4] cursor-pointer">Cancel</button>
+          <button type="button" onclick="handleBulkSaveStudents()" class="px-4 py-2 rounded-xl bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] text-xs font-semibold shadow-xs cursor-pointer">Add All Students</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: SYNC, LOCK & SETTINGS                                        -->
+  <!-- ===================================================================== -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3d3834]/45 backdrop-blur-xs p-4">
+    <div class="bg-[#fffdf9] rounded-2xl border border-[#e8e0d5] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#efe8de] flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-[#3d3834]">Cloud Sync, Privacy Lock & Settings</h3>
+        <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-stone-400 hover:bg-[#f3ede4]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5 text-xs">
+
+        <!-- Multi-Device Live Sync Section -->
+        <div class="p-4 rounded-xl bg-[#e9f0ea]/75 border border-[#c8d9cb] space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="refresh-cw" class="w-4 h-4 text-[#4a6350]"></i>
+              <h4 class="font-bold text-[#3d3834] text-sm">iPad & Laptop Instant Sync</h4>
+            </div>
+            <span id="modalSyncStateBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fffdf9] text-stone-500 border border-[#d5e0d7]">Not Linked</span>
+          </div>
+          <p class="text-stone-600 leading-relaxed">
+            Sync your classroom notes between your iPad and laptop automatically—no file downloads needed. Generate a <strong>Classroom Sync Code</strong> on one device, then enter it on your other device.
+          </p>
+
+          <!-- State A: Not Linked Yet -->
+          <div id="syncUnlinkedPanel" class="space-y-3 pt-1">
+            <button type="button" onclick="createNewSyncCode()" class="w-full py-2.5 px-3 bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] rounded-xl font-semibold shadow-xs transition cursor-pointer flex items-center justify-center gap-2">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Create New Sync Code for This Class</span>
+            </button>
+            <div class="relative flex items-center py-0.5">
+              <div class="flex-grow border-t border-[#d5e0d7]"></div>
+              <span class="shrink mx-2 text-[10px] font-semibold uppercase tracking-wider text-stone-400">Or Link Existing Device</span>
+              <div class="flex-grow border-t border-[#d5e0d7]"></div>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="joinSyncCodeInput" placeholder="Enter code (e.g. SAGE-4K8P-9M2R)" class="flex-1 px-3 py-2 bg-[#fffdf9] border border-[#c8d9cb] rounded-xl font-mono text-xs uppercase focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+              <button type="button" onclick="joinExistingSyncCode()" class="px-4 py-2 bg-[#4d4641] hover:bg-[#3d3834] text-[#fffdf9] rounded-xl font-semibold transition cursor-pointer">
+                Link Device
+              </button>
+            </div>
+          </div>
+
+          <!-- State B: Linked & Active -->
+          <div id="syncLinkedPanel" class="hidden space-y-2.5 pt-1">
+            <div class="p-3 bg-[#fffdf9] rounded-xl border border-[#c8d9cb] flex items-center justify-between gap-2">
+              <div>
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-400">Your Classroom Sync Code</span>
+                <span id="activeSyncCodeDisplay" class="font-mono text-sm font-bold text-[#3d3834] tracking-wider">----</span>
+              </div>
+              <button type="button" onclick="copySyncCode()" class="px-3 py-1.5 bg-[#f3ede4] hover:bg-[#e8e0d5] text-[#463f3a] rounded-lg font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-stone-500">
+              <span id="lastSyncedTimeLabel">Synced just now</span>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="forceManualSync()" class="font-semibold text-[#5c7863] hover:underline cursor-pointer">Sync Now</button>
+                <button type="button" onclick="unlinkSyncCode()" class="font-semibold text-[#9e5b52] hover:underline cursor-pointer">Unlink</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy Lock & PIN Security -->
+        <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e8e0d5] space-y-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-[#5c7863]"></i>
+            <h4 class="font-bold text-[#3d3834] text-sm">Classroom Screen Lock & PIN</h4>
+          </div>
+          <p class="text-stone-600 leading-relaxed">
+            Protect student privacy when leaving this open on your iPad or desk. Press <strong>Lock</strong> anytime, or set an automatic timer below.
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#463f3a] mb-1">Change 4-Digit PIN</label>
+              <div class="flex gap-1.5">
+                <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="4 digits" class="w-full px-3 py-1.5 bg-[#fffdf9] border border-[#e3d9cc] rounded-xl font-mono text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+                <button type="button" onclick="updateLockPin()" class="px-3 py-1.5 bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] rounded-xl font-semibold shrink-0 cursor-pointer">Save</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#463f3a] mb-1">Auto-Lock After Inactivity</label>
+              <select id="autoLockTimeoutSelect" onchange="updateLockSettings()" class="w-full px-3 py-1.5 bg-[#fffdf9] border border-[#e3d9cc] rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#74937c]">
+                <option value="0">Off (Manual Lock Only)</option>
+                <option value="1">1 Minute</option>
+                <option value="2">2 Minutes</option>
+                <option value="5">5 Minutes</option>
+                <option value="10">10 Minutes</option>
+                <option value="15">15 Minutes</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+            <input type="checkbox" id="lockOnHideCheckbox" onchange="updateLockSettings()" class="w-4 h-4 rounded border-[#e3d9cc] accent-[#74937c]" />
+            <span class="text-[#463f3a] font-medium">Auto-lock immediately when switching apps or browser tabs</span>
+          </label>
+        </div>
+
+        <!-- Manage Custom Tags -->
+        <div class="space-y-2">
+          <h4 class="font-bold text-[#3d3834] text-sm">Manage Category Tags</h4>
+          <div id="settingsTagsList" class="flex flex-wrap gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Manage One-Tap Phrase Stems -->
+        <div class="space-y-2 pt-2 border-t border-[#efe8de]">
+          <h4 class="font-bold text-[#3d3834] text-sm">Manage One-Tap Stems</h4>
+          <div id="settingsStemsList" class="flex flex-wrap gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Local JSON Backup / Restore -->
+        <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e8e0d5] space-y-2.5">
+          <h4 class="font-bold text-[#3d3834] text-sm">Offline File Backup (.json)</h4>
+          <p class="text-stone-500">Download a portable backup file anytime for your personal records.</p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="exportJSONBackup()" class="px-3.5 py-2 rounded-xl bg-[#fffdf9] border border-[#e3d9cc] hover:bg-[#f3ede4] text-[#463f3a] font-semibold flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-[#74937c]"></i>
+              <span>Download Backup (.json)</span>
+            </button>
+            <label class="px-3.5 py-2 rounded-xl bg-[#fffdf9] border border-[#e3d9cc] hover:bg-[#f3ede4] text-[#463f3a] font-semibold flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-stone-500"></i>
+              <span>Restore from Backup</span>
+              <input type="file" accept=".json" onchange="importJSONBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Reset Sample Data / Start Fresh -->
+        <div class="pt-2 border-t border-[#efe8de] flex items-center justify-between">
+          <div>
+            <span class="font-bold text-[#3d3834] block">Start Fresh Classroom</span>
+            <span class="text-stone-500">Clear demo students and notes to enter your own class.</span>
+          </div>
+          <button type="button" onclick="clearAllClassroomData()" class="px-3 py-2 rounded-xl bg-[#fbf2ef] text-[#9e5b52] hover:bg-[#f6e3dd] font-semibold cursor-pointer">
+            Clear All Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOM CONFIRMATION DIALOG (Replaces browser confirm())               -->
+  <!-- ===================================================================== -->
+  <div id="customConfirmModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-[#3d3834]/45 backdrop-blur-xs p-4">
+    <div class="bg-[#fffdf9] rounded-2xl border border-[#e8e0d5] shadow-2xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#fbf2ef] text-[#9e5b52] flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h4 id="confirmDialogTitle" class="font-display font-bold text-sm text-[#3d3834]">Confirm Action</h4>
+          <p id="confirmDialogMessage" class="text-xs text-stone-600 mt-1 leading-relaxed">Are you sure?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" id="confirmCancelBtn" class="px-3.5 py-2 rounded-xl border border-[#e3d9cc] text-xs font-semibold text-stone-600 hover:bg-[#f3ede4] cursor-pointer">Cancel</button>
+        <button type="button" id="confirmOkBtn" class="px-3.5 py-2 rounded-xl bg-[#b86b61] hover:bg-[#a15950] text-[#fffdf9] text-xs font-semibold cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Pill -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-[#3d3834] text-[#fffdf9] text-xs font-semibold shadow-lg transition-all">
+    <i data-lucide="check" class="w-4 h-4 text-[#a3bfa8]"></i>
+    <span id="toastMessage">Saved</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE REALTIME CLOUD SYNC BRIDGE                                   -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getDatabase, ref, set, get, onValue, off } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      databaseURL: "https://ssp-logbook-sync-default-rtdb.firebaseio.com"
+    };
+
+    let db = null;
+    let activeRef = null;
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getDatabase(app);
+    } catch (e) {
+      console.warn("Cloud bridge init fallback:", e);
+    }
+
+    window.SSPCloudBridge = {
+      isReady: () => Boolean(db),
+      pushData: async (syncCode, payload) => {
+        if (!db || !syncCode) return false;
+        try {
+          const cleanCode = syncCode.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+          const roomRef = ref(db, `ssp_rooms/${cleanCode}`);
+          await set(roomRef, {
+            updatedAt: Date.now(),
+            payload: JSON.stringify(payload)
+          });
+          return true;
+        } catch (err) {
+          console.error("Cloud push error:", err);
+          return false;
+        }
+      },
+      fetchOnce: async (syncCode) => {
+        if (!db || !syncCode) return null;
+        try {
+          const cleanCode = syncCode.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+          const roomRef = ref(db, `ssp_rooms/${cleanCode}`);
+          const snap = await get(roomRef);
+          if (snap.exists()) {
+            const val = snap.val();
+            return {
+              updatedAt: val.updatedAt || Date.now(),
+              payload: JSON.parse(val.payload)
+            };
+          }
+          return null;
+        } catch (err) {
+          console.error("Cloud fetch error:", err);
+          return null;
+        }
+      },
+      subscribe: (syncCode, onUpdateCallback) => {
+        if (!db || !syncCode) return;
+        if (activeRef) {
+          off(activeRef);
+          activeRef = null;
+        }
+        const cleanCode = syncCode.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        activeRef = ref(db, `ssp_rooms/${cleanCode}`);
+        onValue(activeRef, (snap) => {
+          if (snap.exists()) {
+            const val = snap.val();
+            try {
+              const parsed = JSON.parse(val.payload);
+              onUpdateCallback(parsed, val.updatedAt || Date.now());
+            } catch (e) {
+              console.warn("Malformed sync payload ignored");
+            }
+          }
+        });
+      },
+      unsubscribe: () => {
+        if (activeRef) {
+          off(activeRef);
+          activeRef = null;
+        }
+      }
+    };
+
+    if (typeof window.initCloudSyncIfLinked === 'function') {
+      window.initCloudSyncIfLinked();
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION STATE & LOGIC                                             -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. DEFAULT DATA & STORAGE KEYS
+    // =========================================================================
+    const STORAGE_KEY = 'ssp_classroom_logbook_v1';
+    const LOCK_SETTINGS_KEY = 'ssp_lock_settings_v1';
+    const SYNC_CODE_STORAGE_KEY = 'ssp_cloud_sync_code_v1';
+
+    const DEFAULT_TAGS = [
+      'Self-Regulation',
+      'Communication',
+      'Social / Peer',
+      'Sensory',
+      'Academic',
+      'Task Initiation',
+      'Transition',
+      'Life Skills',
+      'Safety'
+    ];
+
+    const DEFAULT_STEMS = [
+      'Transitioned calmly with visual schedule.',
+      'Requested sensory break independently.',
+      'Completed task with 1 verbal prompt.',
+      'Engaged positively with peer during group activity.',
+      'Used regulation strategy to de-escalate.'
+    ];
+
+    const AVATAR_COLORS = [
+      'bg-[#e9f0ea] text-[#4e6b55]',
+      'bg-[#fbf2ef] text-[#9e5b52]',
+      'bg-[#f3eef6] text-[#6e5a78]',
+      'bg-[#ebf2f5] text-[#4f6d7a]',
+      'bg-[#fbf5e8] text-[#85622c]',
+      'bg-[#f2ece4] text-[#6b5b4b]'
+    ];
+
+    // Main Application State
+    let state = {
+      students: [],
+      notes: [],
+      tags: [...DEFAULT_TAGS],
+      stems: [...DEFAULT_STEMS],
+      selectedStudentId: 'ALL',
+      composer: {
+        mode: 'anecdotal',
+        studentIds: [],
+        selectedTags: [],
+        promptLevel: 'Independent',
+        contactType: 'Parent Phone Call',
+        flagged: false
+      },
+      filters: {
+        search: '',
+        tag: 'ALL',
+        type: 'ALL',
+        flaggedOnly: false,
+        dateFrom: '',
+        dateTo: ''
+      },
+      profileDrawerOpen: true
+    };
+
+    // Privacy Lock State
+    let lockState = {
+      pinHash: '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', // SHA-256 of '1234'
+      isCustomPin: false,
+      isLocked: false,
+      autoLockMinutes: 0,
+      lockOnHide: false
+    };
+
+    // Cloud Sync State
+    let activeSyncCode = localStorage.getItem(SYNC_CODE_STORAGE_KEY) || '';
+    let lastLocalMutationTs = 0;
+    let lastSyncedTimestamp = null;
+    let syncPushDebounceTimer = null;
+
+    let currentPinEntry = '';
+    let inactivityTimer = null;
+    let lockClockInterval = null;
+
+    // =========================================================================
+    // 2. INITIALIZATION & STORAGE
+    // =========================================================================
+    window.onload = function () {
+      try {
+        loadLockSettings();
+        loadFromStorage();
+        setDefaultComposerDateTime();
+        renderAll();
+        setupActivityListeners();
+        if (lockState.isLocked) {
+          applyLockVisualState(true);
+        }
+        if (activeSyncCode && window.SSPCloudBridge && window.SSPCloudBridge.isReady()) {
+          window.initCloudSyncIfLinked();
+        }
+      } catch (err) {
+        console.error('Initialization error:', err);
+      }
+    };
+
+    function refreshIcons() {
+      if (typeof window.lucide !== 'undefined' && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.students = Array.isArray(parsed.students) ? parsed.students : [];
+          state.notes = Array.isArray(parsed.notes) ? parsed.notes : [];
+          state.tags = Array.isArray(parsed.tags) && parsed.tags.length > 0 ? parsed.tags : [...DEFAULT_TAGS];
+          state.stems = Array.isArray(parsed.stems) && parsed.stems.length > 0 ? parsed.stems : [...DEFAULT_STEMS];
+        } else {
+          seedSampleData();
+        }
+      } catch (e) {
+        console.warn('Could not load saved data, initializing defaults:', e);
+        seedSampleData();
+      }
+    }
+
+    function saveToStorage(skipCloudPush = false) {
+      try {
+        const payload = {
+          students: state.students,
+          notes: state.notes,
+          tags: state.tags,
+          stems: state.stems
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        if (!skipCloudPush && activeSyncCode) {
+          lastLocalMutationTs = Date.now();
+          scheduleCloudPush();
+        }
+      } catch (e) {
+        console.error('Storage save failed:', e);
+        showToast('Warning: Could not save locally.');
+      }
+    }
+
+    function seedSampleData() {
+      const today = getTodayISO();
+      state.students = [
+        {
+          id: 'stu_1',
+          name: 'Maya L.',
+          grade: 'Gr. 3',
+          colorIndex: 0,
+          iepGoals: '1. Use visual schedule and First/Then board during transitions.\n2. Initiate peer greetings or requests using AAC or verbal words.',
+          accommodations: 'Noise-canceling headphones during assemblies, visual timer, chunked 2-step directions.',
+          triggers: 'Unannounced fire drills, abrupt transitions away from preferred sensory bins.',
+          strategies: '5-minute and 1-minute visual countdowns, weighted lap pad, quiet reading corner.'
+        },
+        {
+          id: 'stu_2',
+          name: 'Noah K.',
+          grade: 'Gr. 2',
+          colorIndex: 1,
+          iepGoals: '1. Identify zones of regulation and request a break before escalation.\n2. Complete 10 minutes of fine-motor/writing work with visual supports.',
+          accommodations: 'Wobble cushion, slant board, movement breaks every 15 minutes.',
+          triggers: 'Multi-step writing tasks without sentence starters, crowded hallway transitions.',
+          strategies: 'Heavy work (carrying books), deep pressure wall push-ups, positive token board.'
+        },
+        {
+          id: 'stu_3',
+          name: 'Samira P.',
+          grade: 'Gr. 4',
+          colorIndex: 2,
+          iepGoals: '1. Maintain reciprocal conversation with a peer for 3 turns.\n2. Independently follow morning arrival routine.',
+          accommodations: 'Preferential seating near teacher, checklist taped to desk, extra processing time (5–10 sec).',
+          triggers: 'Loud overlapping voices in small group, feeling rushed.',
+          strategies: 'Fidget strip on desk, quiet check-in at start of block.'
+        }
+      ];
+
+      state.notes = [
+        {
+          id: 'note_1',
+          studentIds: ['stu_1'],
+          date: today,
+          time: '09:15',
+          setting: 'Transition',
+          type: 'anecdotal',
+          text: 'Transitioned from morning sensory bin to small group table within 30 seconds after 1-minute visual timer beeped. Brought her First/Then board independently.',
+          tags: ['Transition', 'Self-Regulation'],
+          flagged: false,
+          followUpAction: '',
+          followUpResolved: false,
+          createdAt: Date.now() - 7200000
+        },
+        {
+          id: 'note_2',
+          studentIds: ['stu_2'],
+          date: today,
+          time: '10:20',
+          setting: 'Independent Work',
+          type: 'abc',
+          antecedent: 'Presented with 4-sentence journal prompt during morning literacy block.',
+          behavior: 'Pushed pencil off desk, put head down on arms, and said "I can’t do this."',
+          consequence: 'Staff calmly pointed to Break Card; Noah handed card, took 3-minute movement break, then completed 2 sentences using sentence starters.',
+          intensity: 'Mild / Low',
+          duration: '4 mins',
+          tags: ['Self-Regulation', 'Task Initiation'],
+          flagged: true,
+          followUpAction: 'Prep laminated sentence-starter strips for tomorrow’s writing block',
+          followUpResolved: false,
+          createdAt: Date.now() - 3600000
+        },
+        {
+          id: 'note_3',
+          studentIds: ['stu_1', 'stu_3'],
+          date: today,
+          time: '11:05',
+          setting: 'Small Group Instruction',
+          type: 'skill',
+          promptLevel: 'Visual / Gestural',
+          skillScore: '4/5 turns',
+          skillNote: 'Maya and Samira took turns rolling dice and asking "Whose turn is it?" during math game with 1 gestural cue to the turn-taking card.',
+          tags: ['Social / Peer', 'Communication'],
+          flagged: false,
+          followUpAction: '',
+          followUpResolved: false,
+          createdAt: Date.now() - 1800000
+        }
+      ];
+      saveToStorage(true);
+    }
+
+    // =========================================================================
+    // 3. CLOUD SYNC LOGIC (REAL-TIME IPAD <-> LAPTOP TRANSFER)
+    // =========================================================================
+    window.initCloudSyncIfLinked = async function () {
+      if (!activeSyncCode || !window.SSPCloudBridge || !window.SSPCloudBridge.isReady()) return;
+      updateSyncUiStatus();
+      const remote = await window.SSPCloudBridge.fetchOnce(activeSyncCode);
+      if (remote && remote.payload) {
+        applySyncedPayload(remote.payload, remote.updatedAt);
+      }
+      startListeningToSyncCode(activeSyncCode);
+    };
+
+    function generateReadableSyncCode() {
+      const words = ['SAGE', 'LINEN', 'CLAY', 'CEDAR', 'MOSS', 'FERN', 'SAND', 'DOVE'];
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const prefix = words[Math.floor(Math.random() * words.length)];
+      let part1 = '';
+      let part2 = '';
+      for (let i = 0; i < 4; i++) {
+        part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+        part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return `${prefix}-${part1}-${part2}`;
+    }
+
+    async function createNewSyncCode() {
+      if (!window.SSPCloudBridge || !window.SSPCloudBridge.isReady()) {
+        showToast('Cloud sync is initializing—please try again in a second.');
+        return;
+      }
+      const newCode = generateReadableSyncCode();
+      activeSyncCode = newCode;
+      localStorage.setItem(SYNC_CODE_STORAGE_KEY, activeSyncCode);
+
+      const payload = {
+        students: state.students,
+        notes: state.notes,
+        tags: state.tags,
+        stems: state.stems
+      };
+      const pushed = await window.SSPCloudBridge.pushData(activeSyncCode, payload);
+      if (pushed) {
+        lastSyncedTimestamp = Date.now();
+        startListeningToSyncCode(activeSyncCode);
+        updateSyncUiStatus();
+        refreshIcons();
+        showToast('Sync Code created! Enter it on your other device.');
+      } else {
+        showToast('Could not activate Sync Code. Please check internet connection.');
+      }
+    }
+
+    async function joinExistingSyncCode() {
+      const inputEl = document.getElementById('joinSyncCodeInput');
+      const code = (inputEl?.value || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (!code || code.length < 6) {
+        showToast('Please enter a valid Sync Code.');
+        return;
+      }
+      if (!window.SSPCloudBridge || !window.SSPCloudBridge.isReady()) {
+        showToast('Cloud sync is initializing—please try again in a second.');
+        return;
+      }
+
+      const result = await window.SSPCloudBridge.fetchOnce(code);
+      if (!result || !result.payload) {
+        showToast('Sync Code not found. Double-check spelling and try again.');
+        return;
+      }
+
+      activeSyncCode = code;
+      localStorage.setItem(SYNC_CODE_STORAGE_KEY, activeSyncCode);
+      applySyncedPayload(result.payload, result.updatedAt);
+      startListeningToSyncCode(activeSyncCode);
+      updateSyncUiStatus();
+      refreshIcons();
+      showToast('Device linked! Classroom notes synced.');
+    }
+
+    function startListeningToSyncCode(code) {
+      if (!window.SSPCloudBridge || !code) return;
+      window.SSPCloudBridge.subscribe(code, (remotePayload, remoteUpdatedAt) => {
+        if (remoteUpdatedAt && lastLocalMutationTs && (remoteUpdatedAt - lastLocalMutationTs) < 1200) {
+          lastSyncedTimestamp = remoteUpdatedAt;
+          updateSyncUiStatus();
+          return;
+        }
+        applySyncedPayload(remotePayload, remoteUpdatedAt);
+      });
+    }
+
+    function applySyncedPayload(payload, updatedAt) {
+      if (!payload || typeof payload !== 'object') return;
+      state.students = Array.isArray(payload.students) ? payload.students : [];
+      state.notes = Array.isArray(payload.notes) ? payload.notes : [];
+      state.tags = Array.isArray(payload.tags) && payload.tags.length > 0 ? payload.tags : [...DEFAULT_TAGS];
+      state.stems = Array.isArray(payload.stems) && payload.stems.length > 0 ? payload.stems : [...DEFAULT_STEMS];
+
+      if (state.selectedStudentId !== 'ALL' && !state.students.some(s => s.id === state.selectedStudentId)) {
+        state.selectedStudentId = 'ALL';
+      }
+      lastSyncedTimestamp = updatedAt || Date.now();
+      saveToStorage(true);
+      renderAll();
+    }
+
+    function scheduleCloudPush() {
+      if (!activeSyncCode || !window.SSPCloudBridge) return;
+      clearTimeout(syncPushDebounceTimer);
+      syncPushDebounceTimer = setTimeout(async () => {
+        const payload = {
+          students: state.students,
+          notes: state.notes,
+          tags: state.tags,
+          stems: state.stems
+        };
+        const ok = await window.SSPCloudBridge.pushData(activeSyncCode, payload);
+        if (ok) {
+          lastSyncedTimestamp = Date.now();
+          updateSyncUiStatus();
+        }
+      }, 450);
+    }
+
+    async function forceManualSync() {
+      if (!activeSyncCode || !window.SSPCloudBridge) return;
+      const payload = {
+        students: state.students,
+        notes: state.notes,
+        tags: state.tags,
+        stems: state.stems
+      };
+      const ok = await window.SSPCloudBridge.pushData(activeSyncCode, payload);
+      if (ok) {
+        lastSyncedTimestamp = Date.now();
+        updateSyncUiStatus();
+        showToast('Classroom notes synced to cloud');
+      } else {
+        showToast('Sync failed — check Wi-Fi connection');
+      }
+    }
+
+    function unlinkSyncCode() {
+      openConfirmDialog(
+        'Unlink Cloud Sync?',
+        'This device will stop syncing automatically, but all your current notes will stay saved locally on this device.',
+        () => {
+          if (window.SSPCloudBridge) window.SSPCloudBridge.unsubscribe();
+          activeSyncCode = '';
+          lastSyncedTimestamp = null;
+          localStorage.removeItem(SYNC_CODE_STORAGE_KEY);
+          updateSyncUiStatus();
+          refreshIcons();
+          showToast('Device unlinked from cloud sync');
+        }
+      );
+    }
+
+    function copySyncCode() {
+      if (!activeSyncCode) return;
+      const tempInput = document.createElement('input');
+      tempInput.value = activeSyncCode;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Sync Code copied to clipboard');
+      } catch (e) {
+        showToast('Code: ' + activeSyncCode);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function updateSyncUiStatus() {
+      const sidebarBadge = document.getElementById('sidebarSyncBadge');
+      const headerDot = document.getElementById('headerSyncDot');
+      const headerText = document.getElementById('headerSyncText');
+      const modalBadge = document.getElementById('modalSyncStateBadge');
+      const unlinkedPanel = document.getElementById('syncUnlinkedPanel');
+      const linkedPanel = document.getElementById('syncLinkedPanel');
+      const codeDisplay = document.getElementById('activeSyncCodeDisplay');
+      const lastSyncedLabel = document.getElementById('lastSyncedTimeLabel');
+
+      if (activeSyncCode) {
+        if (sidebarBadge) {
+          sidebarBadge.textContent = 'Synced';
+          sidebarBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#e9f0ea] text-[#4e6b55]';
+        }
+        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-[#74937c]';
+        if (headerText) headerText.textContent = 'Live Sync';
+        if (modalBadge) {
+          modalBadge.textContent = 'Live Sync Active';
+          modalBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#74937c] text-[#fffdf9]';
+        }
+        if (unlinkedPanel) unlinkedPanel.classList.add('hidden');
+        if (linkedPanel) linkedPanel.classList.remove('hidden');
+        if (codeDisplay) codeDisplay.textContent = activeSyncCode;
+        if (lastSyncedLabel && lastSyncedTimestamp) {
+          const t = new Date(lastSyncedTimestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          lastSyncedLabel.textContent = `Last synced at ${t}`;
+        }
+      } else {
+        if (sidebarBadge) {
+          sidebarBadge.textContent = 'Local';
+          sidebarBadge.className = 'text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#f3ede4] text-stone-500';
+        }
+        if (headerDot) headerDot.className = 'w-2 h-2 rounded-full bg-stone-400';
+        if (headerText) headerText.textContent = 'Local Only';
+        if (modalBadge) {
+          modalBadge.textContent = 'Not Linked';
+          modalBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fffdf9] text-stone-500 border border-[#d5e0d7]';
+        }
+        if (unlinkedPanel) unlinkedPanel.classList.remove('hidden');
+        if (linkedPanel) linkedPanel.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 4. CORE RENDERING & ROSTER SIDEBAR
+    // =========================================================================
+    function renderAll() {
+      renderSidebarRoster();
+      renderMainHeader();
+      renderStudentProfileDrawer();
+      renderComposerStudentChips();
+      renderQuickStems();
+      renderCategoryTagChips();
+      renderFilterTagOptions();
+      renderPatternSnapshot();
+      renderFollowUpChecklist();
+      renderTimeline();
+      updateSyncUiStatus();
+      refreshIcons();
+    }
+
+    function toggleSidebar(forceOpen) {
+      const sidebar = document.getElementById('rosterSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : sidebar.classList.contains('-translate-x-full');
+      if (shouldOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function selectStudentView(studentId) {
+      state.selectedStudentId = studentId;
+      if (studentId !== 'ALL' && !document.getElementById('editingNoteId').value) {
+        state.composer.studentIds = [studentId];
+      }
+      toggleSidebar(false);
+      renderAll();
+    }
+
+    function renderSidebarRoster() {
+      const container = document.getElementById('rosterListContainer');
+      const query = (document.getElementById('rosterSearchInput')?.value || '').trim().toLowerCase();
+      const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+      const totalFlagged = state.notes.filter(n => n.flagged && !n.followUpResolved).length;
+      const isAllSelected = state.selectedStudentId === 'ALL';
+
+      let html = `
+        <button type="button" onclick="selectStudentView('ALL')" class="w-full p-2.5 rounded-xl flex items-center justify-between text-left transition cursor-pointer ${isAllSelected ? 'bg-[#e9f0ea] text-[#3d5443] font-semibold ring-1 ring-[#c8d9cb]' : 'hover:bg-[#f3ede4] text-[#463f3a]'}">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl ${isAllSelected ? 'bg-[#74937c] text-[#fffdf9]' : 'bg-[#f3ede4] text-stone-600'} flex items-center justify-center font-bold text-xs shrink-0">
+              ALL
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm truncate">All SSP Students</div>
+              <div class="text-[11px] ${isAllSelected ? 'text-[#5c7863]' : 'text-stone-400'}">${state.students.length} students • ${state.notes.length} logs</div>
+            </div>
+          </div>
+          ${totalFlagged > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fbf5e8] text-[#85622c] border border-[#e8d5b0]" title="Open follow-ups">${totalFlagged}</span>` : ''}
+        </button>
+        <div class="pt-2 pb-1 px-2 text-[10px] font-bold uppercase tracking-wider text-stone-400">Classroom Roster</div>
+      `;
+
+      const filteredStudents = state.students.filter(s =>
+        s.name.toLowerCase().includes(query) || (s.grade && s.grade.toLowerCase().includes(query))
+      );
+
+      if (filteredStudents.length === 0) {
+        html += `<div class="p-4 text-center text-xs text-stone-400">No students match "${escapeHtml(query)}"</div>`;
+      } else {
+        filteredStudents.forEach(stu => {
+          const active = state.selectedStudentId === stu.id;
+          const stuNotes = state.notes.filter(n => n.studentIds.includes(stu.id));
+          const recentCount = stuNotes.filter(n => (n.createdAt || 0) >= sevenDaysAgo).length;
+          const hasOpenFlag = stuNotes.some(n => n.flagged && !n.followUpResolved);
+          const colorClass = AVATAR_COLORS[(stu.colorIndex || 0) % AVATAR_COLORS.length];
+
+          html += `
+            <button type="button" onclick="selectStudentView('${stu.id}')" class="w-full p-2.5 rounded-xl flex items-center justify-between text-left transition cursor-pointer ${active ? 'bg-[#e9f0ea] text-[#3d5443] font-semibold ring-1 ring-[#c8d9cb]' : 'hover:bg-[#f3ede4] text-[#463f3a]'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl ${colorClass} flex items-center justify-center font-display font-bold text-xs shrink-0">
+                  ${escapeHtml(getInitials(stu.name))}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm truncate flex items-center gap-1.5">
+                    <span>${escapeHtml(stu.name)}</span>
+                    ${hasOpenFlag ? '<span class="w-2 h-2 rounded-full bg-[#c9a25e] shrink-0" title="Open follow-up item"></span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-stone-400 truncate">${stu.grade ? escapeHtml(stu.grade) + ' • ' : ''}${recentCount} this wk</div>
+                </div>
+              </div>
+              <span class="text-xs font-semibold ${active ? 'text-[#5c7863]' : 'text-stone-400'}">${stuNotes.length}</span>
+            </button>
+          `;
+        });
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderMainHeader() {
+      const avatarEl = document.getElementById('headerAvatar');
+      const nameEl = document.getElementById('headerStudentName');
+      const gradeEl = document.getElementById('headerStudentGrade');
+      const subEl = document.getElementById('headerStudentSubtitle');
+      const editBtn = document.getElementById('editStudentBtn');
+
+      if (state.selectedStudentId === 'ALL') {
+        avatarEl.className = 'w-10 h-10 rounded-xl bg-[#e9f0ea] text-[#5c7863] font-display font-bold flex items-center justify-center text-sm shrink-0';
+        avatarEl.textContent = 'ALL';
+        nameEl.textContent = 'All SSP Students';
+        gradeEl.textContent = 'Class Feed';
+        gradeEl.classList.remove('hidden');
+        subEl.textContent = `Chronological observations across ${state.students.length} students`;
+        editBtn.classList.add('hidden');
+        editBtn.classList.remove('flex');
+      } else {
+        const stu = state.students.find(s => s.id === state.selectedStudentId);
+        if (!stu) return selectStudentView('ALL');
+        const colorClass = AVATAR_COLORS[(stu.colorIndex || 0) % AVATAR_COLORS.length];
+        avatarEl.className = `w-10 h-10 rounded-xl ${colorClass} font-display font-bold flex items-center justify-center text-sm shrink-0`;
+        avatarEl.textContent = getInitials(stu.name);
+        nameEl.textContent = stu.name;
+        if (stu.grade) {
+          gradeEl.textContent = stu.grade;
+          gradeEl.classList.remove('hidden');
+        } else {
+          gradeEl.classList.add('hidden');
+        }
+        const count = state.notes.filter(n => n.studentIds.includes(stu.id)).length;
+        subEl.textContent = `${count} recorded observation${count === 1 ? '' : 's'} • Individual SSP Profile`;
+        editBtn.classList.remove('hidden');
+        editBtn.classList.add('flex');
+      }
+    }
+
+    function renderStudentProfileDrawer() {
+      const card = document.getElementById('studentProfileCard');
+      if (state.selectedStudentId === 'ALL') {
+        card.classList.add('hidden');
+        return;
+      }
+      const stu = state.students.find(s => s.id === state.selectedStudentId);
+      if (!stu) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      document.getElementById('profileIepGoals').textContent = stu.iepGoals || 'No IEP goals listed yet. Click "IEP / Profile" above to add.';
+      document.getElementById('profileAccommodations').textContent = stu.accommodations || 'No accommodations listed yet.';
+      document.getElementById('profileTriggers').textContent = stu.triggers || 'None recorded.';
+      document.getElementById('profileStrategies').textContent = stu.strategies || 'None recorded.';
+    }
+
+    function toggleProfileDrawer() {
+      state.profileDrawerOpen = !state.profileDrawerOpen;
+      const body = document.getElementById('studentProfileBody');
+      const text = document.getElementById('profileDrawerToggleText');
+      if (state.profileDrawerOpen) {
+        body.classList.remove('hidden');
+        text.textContent = 'Hide';
+      } else {
+        body.classList.add('hidden');
+        text.textContent = 'Show';
+      }
+    }
+
+    // =========================================================================
+    // 5. QUICK CAPTURE COMPOSER LOGIC
+    // =========================================================================
+    function setDefaultComposerDateTime() {
+      const now = new Date();
+      document.getElementById('entryDateInput').value = getTodayISO();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('entryTimeInput').value = `${hh}:${mm}`;
+    }
+
+    function setEntryMode(mode) {
+      state.composer.mode = mode;
+      document.querySelectorAll('.mode-tab-btn').forEach(btn => {
+        const active = btn.dataset.mode === mode;
+        btn.className = active
+          ? 'mode-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-[#fffdf9] text-[#5c7863] shadow-xs'
+          : 'mode-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-stone-600 hover:text-[#3d3834]';
+      });
+
+      document.getElementById('modeFieldsAnecdotal').classList.toggle('hidden', mode !== 'anecdotal');
+      document.getElementById('modeFieldsAbc').classList.toggle('hidden', mode !== 'abc');
+      document.getElementById('modeFieldsSkill').classList.toggle('hidden', mode !== 'skill');
+      document.getElementById('modeFieldsContact').classList.toggle('hidden', mode !== 'contact');
+    }
+
+    function renderComposerStudentChips() {
+      const container = document.getElementById('composerStudentChips');
+      if (state.students.length === 0) {
+        container.innerHTML = `<span class="text-xs text-stone-400 italic">Add a student in the left sidebar to begin logging observations.</span>`;
+        return;
+      }
+
+      container.innerHTML = state.students.map(stu => {
+        const selected = state.composer.studentIds.includes(stu.id);
+        return `
+          <button type="button" onclick="toggleComposerStudent('${stu.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer flex items-center gap-1.5 ${
+            selected
+              ? 'bg-[#74937c] border-[#74937c] text-[#fffdf9] shadow-xs'
+              : 'bg-[#faf7f2] border-[#e3d9cc] text-[#463f3a] hover:bg-[#f3ede4]'
+          }">
+            <span>${escapeHtml(stu.name)}</span>
+            ${selected ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleComposerStudent(studentId) {
+      const idx = state.composer.studentIds.indexOf(studentId);
+      if (idx > -1) {
+        state.composer.studentIds.splice(idx, 1);
+      } else {
+        state.composer.studentIds.push(studentId);
+      }
+      renderComposerStudentChips();
+      refreshIcons();
+    }
+
+    function clearComposerStudents() {
+      state.composer.studentIds = [];
+      renderComposerStudentChips();
+    }
+
+    // One-Tap Stems
+    function renderQuickStems() {
+      const container = document.getElementById('quickStemsContainer');
+      if (!container) return;
+      container.innerHTML = state.stems.map((stem, idx) => `
+        <button type="button" onclick="insertStemText(${idx})" class="px-2.5 py-1 rounded-lg bg-[#faf7f2] hover:bg-[#e9f0ea] border border-[#e3d9cc] hover:border-[#c8d9cb] text-[11px] font-medium text-[#463f3a] transition cursor-pointer text-left">
+          + ${escapeHtml(stem)}
+        </button>
+      `).join('');
+    }
+
+    function insertStemText(index) {
+      const stem = state.stems[index];
+      if (!stem) return;
+      const textarea = document.getElementById('anecdotalTextInput');
+      const current = textarea.value.trim();
+      textarea.value = current ? `${current} ${stem}` : stem;
+      textarea.focus();
+    }
+
+    function toggleAddStemInput() {
+      const box = document.getElementById('newStemCreator');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('newStemInput').focus();
+      }
+    }
+
+    function addCustomStem() {
+      const input = document.getElementById('newStemInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!state.stems.includes(val)) {
+        state.stems.push(val);
+        saveToStorage();
+      }
+      input.value = '';
+      document.getElementById('newStemCreator').classList.add('hidden');
+      renderQuickStems();
+      showToast('One-tap stem saved');
+    }
+
+    // Prompt Level & Contact Type Selectors
+    function selectPromptLevel(level) {
+      state.composer.promptLevel = level;
+      document.querySelectorAll('.prompt-chip').forEach(btn => {
+        const active = btn.dataset.prompt === level;
+        btn.className = active
+          ? 'prompt-chip px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#74937c] bg-[#74937c] text-[#fffdf9] transition cursor-pointer'
+          : 'prompt-chip px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#d5e0d7] bg-[#fffdf9] text-[#463f3a] hover:bg-[#f3ede4] transition cursor-pointer';
+      });
+    }
+
+    function selectContactType(type) {
+      state.composer.contactType = type;
+      document.querySelectorAll('.contact-chip').forEach(btn => {
+        const active = btn.dataset.contact === type;
+        btn.className = active
+          ? 'contact-chip px-3 py-1 rounded-xl text-xs font-semibold border border-[#8e7899] bg-[#8e7899] text-[#fffdf9] cursor-pointer'
+          : 'contact-chip px-3 py-1 rounded-xl text-xs font-semibold border border-[#e3d9e8] bg-[#fffdf9] text-[#463f3a] cursor-pointer';
+      });
+    }
+
+    // Category Tags
+    function renderCategoryTagChips() {
+      const container = document.getElementById('categoryTagsContainer');
+      container.innerHTML = state.tags.map(tag => {
+        const active = state.composer.selectedTags.includes(tag);
+        return `
+          <button type="button" onclick="toggleComposerTag('${escapeJs(tag)}')" class="px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
+            active
+              ? 'bg-[#e9f0ea] border-[#74937c] text-[#3d5443] font-semibold'
+              : 'bg-[#faf7f2] border-[#e3d9cc] text-stone-600 hover:bg-[#f3ede4]'
+          }">
+            ${active ? '✓ ' : ''}${escapeHtml(tag)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleComposerTag(tag) {
+      const idx = state.composer.selectedTags.indexOf(tag);
+      if (idx > -1) {
+        state.composer.selectedTags.splice(idx, 1);
+      } else {
+        state.composer.selectedTags.push(tag);
+      }
+      renderCategoryTagChips();
+    }
+
+    function toggleCustomTagInput() {
+      const box = document.getElementById('customTagCreator');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('newCustomTagInput').focus();
+      }
+    }
+
+    function addCustomTag() {
+      const input = document.getElementById('newCustomTagInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!state.tags.includes(val)) {
+        state.tags.push(val);
+      }
+      if (!state.composer.selectedTags.includes(val)) {
+        state.composer.selectedTags.push(val);
+      }
+      input.value = '';
+      document.getElementById('customTagCreator').classList.add('hidden');
+      saveToStorage();
+      renderCategoryTagChips();
+      renderFilterTagOptions();
+      showToast(`Added tag "${val}"`);
+    }
+
+    function toggleComposerFlag(forceVal) {
+      state.composer.flagged = typeof forceVal === 'boolean' ? forceVal : !state.composer.flagged;
+      const btn = document.getElementById('flagToggleBtn');
+      const followUpBox = document.getElementById('followUpDetailContainer');
+      if (state.composer.flagged) {
+        btn.className = 'px-3 py-2 rounded-xl border border-[#e3c896] bg-[#fbf5e8] text-[#85622c] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer';
+        followUpBox.classList.remove('hidden');
+      } else {
+        btn.className = 'px-3 py-2 rounded-xl border border-[#e3d9cc] bg-[#faf7f2] text-stone-600 hover:bg-[#f3ede4] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer';
+        followUpBox.classList.add('hidden');
+      }
+    }
+
+    function saveObservation() {
+      if (state.composer.studentIds.length === 0) {
+        showToast('Please select at least one student first.');
+        return;
+      }
+
+      const mode = state.composer.mode;
+      const date = document.getElementById('entryDateInput').value || getTodayISO();
+      const time = document.getElementById('entryTimeInput').value || '12:00';
+      const setting = document.getElementById('entrySettingSelect').value;
+      const followUpAction = state.composer.flagged ? document.getElementById('followUpActionInput').value.trim() : '';
+
+      let noteData = {
+        studentIds: [...state.composer.studentIds],
+        date,
+        time,
+        setting,
+        type: mode,
+        tags: [...state.composer.selectedTags],
+        flagged: state.composer.flagged,
+        followUpAction,
+        followUpResolved: false
+      };
+
+      if (mode === 'anecdotal') {
+        const text = document.getElementById('anecdotalTextInput').value.trim();
+        if (!text) {
+          showToast('Please enter an observation note.');
+          return;
+        }
+        noteData.text = text;
+      } else if (mode === 'abc') {
+        const antecedent = document.getElementById('abcAntecedentInput').value.trim();
+        const behavior = document.getElementById('abcBehaviorInput').value.trim();
+        const consequence = document.getElementById('abcConsequenceInput').value.trim();
+        if (!antecedent && !behavior && !consequence) {
+          showToast('Please fill in at least one ABC behavior field.');
+          return;
+        }
+        noteData.antecedent = antecedent;
+        noteData.behavior = behavior;
+        noteData.consequence = consequence;
+        noteData.intensity = document.getElementById('abcIntensitySelect').value;
+        noteData.duration = document.getElementById('abcDurationInput').value.trim();
+      } else if (mode === 'skill') {
+        const skillNote = document.getElementById('skillNoteInput').value.trim();
+        const skillScore = document.getElementById('skillScoreInput').value.trim();
+        if (!skillNote && !skillScore) {
+          showToast('Please enter the skill observed or trial score.');
+          return;
+        }
+        noteData.promptLevel = state.composer.promptLevel;
+        noteData.skillScore = skillScore;
+        noteData.skillNote = skillNote;
+      } else if (mode === 'contact') {
+        const contactNote = document.getElementById('contactNoteInput').value.trim();
+        if (!contactNote) {
+          showToast('Please enter a communication summary.');
+          return;
+        }
+        noteData.contactType = state.composer.contactType;
+        noteData.contactNote = contactNote;
+      }
+
+      const editingId = document.getElementById('editingNoteId').value;
+      if (editingId) {
+        const idx = state.notes.findIndex(n => n.id === editingId);
+        if (idx > -1) {
+          state.notes[idx] = {
+            ...state.notes[idx],
+            ...noteData,
+            followUpResolved: state.composer.flagged ? state.notes[idx].followUpResolved : false
+          };
+        }
+        showToast('Observation updated');
+      } else {
+        noteData.id = 'note_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        noteData.createdAt = Date.now();
+        state.notes.unshift(noteData);
+        showToast('Observation logged');
+      }
+
+      saveToStorage();
+      resetComposer();
+      renderAll();
+    }
+
+    function editNote(noteId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (!note) return;
+
+      document.getElementById('editingNoteId').value = note.id;
+      document.getElementById('composerTitle').textContent = 'Editing Observation';
+      document.getElementById('saveNoteBtnLabel').textContent = 'Update Observation';
+      document.getElementById('cancelEditNoteBtn').classList.remove('hidden');
+
+      state.composer.studentIds = [...note.studentIds];
+      state.composer.selectedTags = [...(note.tags || [])];
+      toggleComposerFlag(Boolean(note.flagged));
+      document.getElementById('followUpActionInput').value = note.followUpAction || '';
+
+      document.getElementById('entryDateInput').value = note.date;
+      document.getElementById('entryTimeInput').value = note.time;
+      document.getElementById('entrySettingSelect').value = note.setting || 'Other';
+
+      setEntryMode(note.type || 'anecdotal');
+
+      if (note.type === 'anecdotal') {
+        document.getElementById('anecdotalTextInput').value = note.text || '';
+      } else if (note.type === 'abc') {
+        document.getElementById('abcAntecedentInput').value = note.antecedent || '';
+        document.getElementById('abcBehaviorInput').value = note.behavior || '';
+        document.getElementById('abcConsequenceInput').value = note.consequence || '';
+        document.getElementById('abcIntensitySelect').value = note.intensity || 'Mild / Low';
+        document.getElementById('abcDurationInput').value = note.duration || '';
+      } else if (note.type === 'skill') {
+        selectPromptLevel(note.promptLevel || 'Independent');
+        document.getElementById('skillScoreInput').value = note.skillScore || '';
+        document.getElementById('skillNoteInput').value = note.skillNote || '';
+      } else if (note.type === 'contact') {
+        selectContactType(note.contactType || 'Parent Phone Call');
+        document.getElementById('contactNoteInput').value = note.contactNote || '';
+      }
+
+      renderComposerStudentChips();
+      renderCategoryTagChips();
+      refreshIcons();
+      document.getElementById('composerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resetComposer() {
+      document.getElementById('editingNoteId').value = '';
+      document.getElementById('composerTitle').textContent = 'Quick Observation Entry';
+      document.getElementById('saveNoteBtnLabel').textContent = 'Save Observation';
+      document.getElementById('cancelEditNoteBtn').classList.add('hidden');
+
+      document.getElementById('anecdotalTextInput').value = '';
+      document.getElementById('abcAntecedentInput').value = '';
+      document.getElementById('abcBehaviorInput').value = '';
+      document.getElementById('abcConsequenceInput').value = '';
+      document.getElementById('abcDurationInput').value = '';
+      document.getElementById('skillScoreInput').value = '';
+      document.getElementById('skillNoteInput').value = '';
+      document.getElementById('contactNoteInput').value = '';
+      document.getElementById('followUpActionInput').value = '';
+
+      state.composer.selectedTags = [];
+      toggleComposerFlag(false);
+      state.composer.studentIds = state.selectedStudentId !== 'ALL' ? [state.selectedStudentId] : [];
+      setDefaultComposerDateTime();
+      renderComposerStudentChips();
+      renderCategoryTagChips();
+    }
+
+    // =========================================================================
+    // 6. FOLLOW-UP ACTION CHECKLIST & FILTERING
+    // =========================================================================
+    function renderFollowUpChecklist() {
+      const section = document.getElementById('followUpChecklistSection');
+      const listContainer = document.getElementById('followUpChecklistItems');
+      const countBadge = document.getElementById('openFollowUpCountBadge');
+
+      const openItems = state.notes.filter(n => {
+        if (!n.flagged || n.followUpResolved) return false;
+        if (state.selectedStudentId !== 'ALL' && !n.studentIds.includes(state.selectedStudentId)) return false;
+        return true;
+      });
+
+      if (openItems.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      countBadge.textContent = openItems.length;
+
+      listContainer.innerHTML = openItems.map(note => {
+        const names = note.studentIds
+          .map(id => state.students.find(s => s.id === id)?.name || 'Unknown')
+          .join(', ');
+        const summary = note.followUpAction || getNotePlainSummary(note);
+
+        return `
+          <div class="p-2.5 rounded-xl bg-[#fffdf9] border border-[#e8d5b0] flex items-center justify-between gap-3">
+            <label class="flex items-start gap-2.5 cursor-pointer min-w-0 flex-1">
+              <input type="checkbox" onchange="toggleFollowUpResolved('${note.id}')" class="mt-0.5 w-4 h-4 rounded border-[#d6b77c] accent-[#74937c] cursor-pointer shrink-0" />
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-[#3d3834] truncate">${escapeHtml(summary)}</div>
+                <div class="text-[11px] text-stone-500">${escapeHtml(names)} • ${formatDisplayDate(note.date)}</div>
+              </div>
+            </label>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleFollowUpResolved(noteId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (!note) return;
+      note.followUpResolved = !note.followUpResolved;
+      saveToStorage();
+      renderAll();
+      showToast(note.followUpResolved ? 'Follow-up marked resolved' : 'Follow-up reopened');
+    }
+
+    function renderFilterTagOptions() {
+      const select = document.getElementById('filterTagSelect');
+      const current = select.value;
+      select.innerHTML = `<option value="ALL">All Tags</option>` +
+        state.tags.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      if (state.tags.includes(current)) {
+        select.value = current;
+      }
+    }
+
+    function applyFilters() {
+      state.filters.search = (document.getElementById('timelineSearchInput')?.value || '').trim().toLowerCase();
+      state.filters.tag = document.getElementById('filterTagSelect')?.value || 'ALL';
+      state.filters.type = document.getElementById('filterTypeSelect')?.value || 'ALL';
+      state.filters.dateFrom = document.getElementById('filterDateFrom')?.value || '';
+      state.filters.dateTo = document.getElementById('filterDateTo')?.value || '';
+      renderPatternSnapshot();
+      renderTimeline();
+      refreshIcons();
+    }
+
+    function toggleFlagFilter() {
+      state.filters.flaggedOnly = !state.filters.flaggedOnly;
+      const btn = document.getElementById('filterFlaggedBtn');
+      if (btn) {
+        btn.className = state.filters.flaggedOnly
+          ? 'px-3 py-1.5 rounded-xl border border-[#e3c896] bg-[#fbf5e8] text-[#85622c] text-xs font-semibold flex items-center gap-1 transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl border border-[#e3d9cc] bg-[#faf7f2] text-stone-600 hover:bg-[#f3ede4] text-xs font-medium flex items-center gap-1 transition cursor-pointer';
+      }
+      renderTimeline();
+      refreshIcons();
+    }
+
+    function resetFilters() {
+      state.filters = { search: '', tag: 'ALL', type: 'ALL', flaggedOnly: false, dateFrom: '', dateTo: '' };
+      document.getElementById('timelineSearchInput').value = '';
+      document.getElementById('filterTagSelect').value = 'ALL';
+      document.getElementById('filterTypeSelect').value = 'ALL';
+      document.getElementById('filterDateFrom').value = '';
+      document.getElementById('filterDateTo').value = '';
+      const btn = document.getElementById('filterFlaggedBtn');
+      if (btn) {
+        btn.className = 'px-3 py-1.5 rounded-xl border border-[#e3d9cc] bg-[#faf7f2] text-stone-600 hover:bg-[#f3ede4] text-xs font-medium flex items-center gap-1 transition cursor-pointer';
+      }
+      renderPatternSnapshot();
+      renderTimeline();
+      refreshIcons();
+    }
+
+    function getFilteredNotes() {
+      return state.notes
+        .filter(note => {
+          if (state.selectedStudentId !== 'ALL' && !note.studentIds.includes(state.selectedStudentId)) {
+            return false;
+          }
+          if (state.filters.tag !== 'ALL' && !(note.tags || []).includes(state.filters.tag)) {
+            return false;
+          }
+          if (state.filters.type !== 'ALL' && note.type !== state.filters.type) {
+            return false;
+          }
+          if (state.filters.flaggedOnly && !note.flagged) {
+            return false;
+          }
+          if (state.filters.dateFrom && note.date < state.filters.dateFrom) {
+            return false;
+          }
+          if (state.filters.dateTo && note.date > state.filters.dateTo) {
+            return false;
+          }
+          if (state.filters.search) {
+            const q = state.filters.search;
+            const studentNames = note.studentIds
+              .map(id => state.students.find(s => s.id === id)?.name || '')
+              .join(' ')
+              .toLowerCase();
+            const haystack = [
+              studentNames,
+              note.setting,
+              note.text,
+              note.antecedent,
+              note.behavior,
+              note.consequence,
+              note.skillNote,
+              note.promptLevel,
+              note.contactNote,
+              note.followUpAction,
+              (note.tags || []).join(' ')
+            ].filter(Boolean).join(' ').toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const dtA = `${a.date}T${a.time || '00:00'}`;
+          const dtB = `${b.date}T${b.time || '00:00'}`;
+          return dtB.localeCompare(dtA);
+        });
+    }
+
+    function renderPatternSnapshot() {
+      const container = document.getElementById('patternBarsContainer');
+      const notes = getFilteredNotes();
+      if (notes.length === 0) {
+        container.innerHTML = `<span class="text-xs text-stone-400">No data in current filter range.</span>`;
+        return;
+      }
+
+      const counts = {};
+      notes.forEach(n => {
+        (n.tags || []).forEach(t => {
+          counts[t] = (counts[t] || 0) + 1;
+        });
+      });
+
+      const sortedTags = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      if (sortedTags.length === 0) {
+        container.innerHTML = `<span class="text-xs text-stone-400">No domain tags attached to these notes yet.</span>`;
+        return;
+      }
+
+      container.innerHTML = sortedTags.map(([tag, count]) => `
+        <button type="button" onclick="quickFilterByTag('${escapeJs(tag)}')" class="px-2.5 py-1 rounded-lg bg-[#faf7f2] hover:bg-[#e9f0ea] border border-[#e3d9cc] text-xs flex items-center gap-1.5 transition cursor-pointer">
+          <span class="font-medium text-[#463f3a]">${escapeHtml(tag)}</span>
+          <span class="px-1.5 py-0.2 rounded-md bg-[#e9f0ea] text-[#4e6b55] font-bold text-[11px]">${count}</span>
+        </button>
+      `).join('');
+    }
+
+    function quickFilterByTag(tag) {
+      const select = document.getElementById('filterTagSelect');
+      select.value = select.value === tag ? 'ALL' : tag;
+      applyFilters();
+    }
+
+    // =========================================================================
+    // 7. CHRONOLOGICAL TIMELINE RENDERING
+    // =========================================================================
+    function renderTimeline() {
+      const container = document.getElementById('notesTimelineContainer');
+      const notes = getFilteredNotes();
+      document.getElementById('timelineCountLabel').textContent = `${notes.length} observation${notes.length === 1 ? '' : 's'}`;
+
+      if (notes.length === 0) {
+        container.innerHTML = `
+          <div class="bg-[#fffdf9] rounded-2xl border border-[#e8e0d5] p-10 text-center space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-[#f3ede4] text-stone-400 flex items-center justify-center mx-auto">
+              <i data-lucide="notebook-pen" class="w-6 h-6"></i>
+            </div>
+            <h4 class="font-display font-bold text-sm text-[#3d3834]">No observations found</h4>
+            <p class="text-xs text-stone-500 max-w-sm mx-auto">Use the Quick Observation box above to log a note, or clear your current filters.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = notes.map(note => {
+        const studentBadges = note.studentIds.map(id => {
+          const stu = state.students.find(s => s.id === id);
+          if (!stu) return '';
+          const colorClass = AVATAR_COLORS[(stu.colorIndex || 0) % AVATAR_COLORS.length];
+          return `<span onclick="selectStudentView('${stu.id}')" class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${colorClass} cursor-pointer hover:opacity-85">${escapeHtml(stu.name)}</span>`;
+        }).join('');
+
+        let typeBadge = '';
+        let bodyHtml = '';
+
+        if (note.type === 'abc') {
+          typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#fbf2ef] text-[#9e5b52] border border-[#efd7d0]">ABC Behavior • ${escapeHtml(note.intensity || 'Mild')}</span>`;
+          bodyHtml = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 mt-2.5 text-xs">
+              <div class="p-2.5 rounded-xl bg-[#fbf2ef]/65 border border-[#efd7d0]">
+                <span class="font-bold text-[#9e5b52] uppercase text-[10px] block mb-0.5">Antecedent</span>
+                <p class="text-[#463f3a] whitespace-pre-line">${escapeHtml(note.antecedent || '—')}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#fbf2ef]/65 border border-[#efd7d0]">
+                <span class="font-bold text-[#9e5b52] uppercase text-[10px] block mb-0.5">Behavior</span>
+                <p class="text-[#463f3a] whitespace-pre-line">${escapeHtml(note.behavior || '—')}</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#fbf2ef]/65 border border-[#efd7d0]">
+                <span class="font-bold text-[#9e5b52] uppercase text-[10px] block mb-0.5">Consequence ${note.duration ? `(${escapeHtml(note.duration)})` : ''}</span>
+                <p class="text-[#463f3a] whitespace-pre-line">${escapeHtml(note.consequence || '—')}</p>
+              </div>
+            </div>
+          `;
+        } else if (note.type === 'skill') {
+          typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#e9f0ea] text-[#4e6b55] border border-[#d5e0d7]">Skill Check • ${escapeHtml(note.promptLevel || 'Independent')}</span>`;
+          bodyHtml = `
+            <div class="mt-2 text-sm text-[#3d3834] leading-relaxed">
+              ${note.skillScore ? `<span class="inline-block mr-2 px-2 py-0.5 rounded-md bg-[#e9f0ea] text-[#4e6b55] font-bold text-xs">Score: ${escapeHtml(note.skillScore)}</span>` : ''}
+              <span>${escapeHtml(note.skillNote || '')}</span>
+            </div>
+          `;
+        } else if (note.type === 'contact') {
+          typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#f3eef6] text-[#6e5a78] border border-[#e3d9e8]">${escapeHtml(note.contactType || 'Home / Team')}</span>`;
+          bodyHtml = `<p class="mt-2 text-sm text-[#3d3834] leading-relaxed whitespace-pre-line">${escapeHtml(note.contactNote || '')}</p>`;
+        } else {
+          typeBadge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#f3ede4] text-stone-600">Anecdotal</span>`;
+          bodyHtml = `<p class="mt-2 text-sm text-[#3d3834] leading-relaxed whitespace-pre-line">${escapeHtml(note.text || '')}</p>`;
+        }
+
+        const tagsHtml = (note.tags || []).map(t =>
+          `<span class="px-2 py-0.5 rounded-md bg-[#faf7f2] border border-[#e8e0d5] text-[11px] font-medium text-stone-600">${escapeHtml(t)}</span>`
+        ).join('');
+
+        let followUpBanner = '';
+        if (note.flagged) {
+          if (note.followUpResolved) {
+            followUpBanner = `
+              <div class="mt-2.5 px-3 py-1.5 rounded-xl bg-[#e9f0ea]/70 border border-[#d5e0d7] flex items-center justify-between text-xs text-[#4e6b55]">
+                <span class="line-through opacity-80">✓ Resolved: ${escapeHtml(note.followUpAction || 'Follow-up completed')}</span>
+                <button type="button" onclick="toggleFollowUpResolved('${note.id}')" class="no-print text-[11px] font-semibold underline cursor-pointer">Reopen</button>
+              </div>
+            `;
+          } else {
+            followUpBanner = `
+              <div class="mt-2.5 px-3 py-1.5 rounded-xl bg-[#fbf5e8] border border-[#e8d5b0] flex items-center justify-between gap-2 text-xs text-[#85622c]">
+                <span class="font-medium">⚑ Action: ${escapeHtml(note.followUpAction || 'Follow-up needed')}</span>
+                <button type="button" onclick="toggleFollowUpResolved('${note.id}')" class="no-print px-2 py-0.5 rounded-lg bg-[#fffdf9] border border-[#e3c896] text-[11px] font-semibold hover:bg-[#f7ebd4] cursor-pointer shrink-0">Mark Resolved</button>
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <article class="note-card bg-[#fffdf9] rounded-2xl border ${note.flagged && !note.followUpResolved ? 'border-[#e3c896] ring-1 ring-[#fbf5e8]' : 'border-[#e8e0d5]'} p-4 shadow-xs transition hover:border-[#d6cab9]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                ${studentBadges}
+                ${typeBadge}
+                <span class="text-xs font-medium text-stone-500">• ${escapeHtml(note.setting || '')}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium text-stone-400">${formatDisplayDate(note.date)} at ${formatDisplayTime(note.time)}</span>
+                <div class="no-print flex items-center gap-1 ml-1">
+                  <button type="button" onclick="toggleNoteFlag('${note.id}')" class="p-1.5 rounded-lg ${note.flagged ? 'text-[#b88635] bg-[#fbf5e8]' : 'text-stone-400 hover:bg-[#f3ede4]'}" title="Toggle Follow-Up Flag">
+                    <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="editNote('${note.id}')" class="p-1.5 rounded-lg text-stone-400 hover:text-[#5c7863] hover:bg-[#e9f0ea]" title="Edit Observation">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="deleteNote('${note.id}')" class="p-1.5 rounded-lg text-stone-400 hover:text-[#9e5b52] hover:bg-[#fbf2ef]" title="Delete Observation">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            ${bodyHtml}
+            ${followUpBanner}
+
+            ${tagsHtml ? `<div class="mt-3 pt-2.5 border-t border-[#efe8de] flex flex-wrap gap-1.5">${tagsHtml}</div>` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleNoteFlag(noteId) {
+      const note = state.notes.find(n => n.id === noteId);
+      if (!note) return;
+      note.flagged = !note.flagged;
+      if (!note.flagged) note.followUpResolved = false;
+      saveToStorage();
+      renderAll();
+    }
+
+    function deleteNote(noteId) {
+      openConfirmDialog(
+        'Delete Observation?',
+        'This anecdotal record will be permanently removed.',
+        () => {
+          state.notes = state.notes.filter(n => n.id !== noteId);
+          if (document.getElementById('editingNoteId').value === noteId) {
+            resetComposer();
+          }
+          saveToStorage();
+          renderAll();
+          showToast('Observation deleted');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 8. STUDENT MODAL (SINGLE + BULK PASTE)
+    // =========================================================================
+    function openAddStudentModal() {
+      document.getElementById('studentModalTitle').textContent = 'Add Student to SSP Roster';
+      document.getElementById('addStudentModeTabs').classList.remove('hidden');
+      switchAddStudentMode('single');
+
+      document.getElementById('editStudentIdInput').value = '';
+      document.getElementById('studentNameInput').value = '';
+      document.getElementById('studentGradeInput').value = '';
+      document.getElementById('studentIepInput').value = '';
+      document.getElementById('studentAccommInput').value = '';
+      document.getElementById('studentTriggersInput').value = '';
+      document.getElementById('studentStrategiesInput').value = '';
+      document.getElementById('bulkStudentTextarea').value = '';
+      document.getElementById('deleteStudentBtn').classList.add('hidden');
+
+      const modal = document.getElementById('studentModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function openEditStudentModal() {
+      const stu = state.students.find(s => s.id === state.selectedStudentId);
+      if (!stu) return;
+
+      document.getElementById('studentModalTitle').textContent = `Edit ${stu.name} — IEP & Support Profile`;
+      document.getElementById('addStudentModeTabs').classList.add('hidden');
+      switchAddStudentMode('single');
+
+      document.getElementById('editStudentIdInput').value = stu.id;
+      document.getElementById('studentNameInput').value = stu.name || '';
+      document.getElementById('studentGradeInput').value = stu.grade || '';
+      document.getElementById('studentIepInput').value = stu.iepGoals || '';
+      document.getElementById('studentAccommInput').value = stu.accommodations || '';
+      document.getElementById('studentTriggersInput').value = stu.triggers || '';
+      document.getElementById('studentStrategiesInput').value = stu.strategies || '';
+      document.getElementById('deleteStudentBtn').classList.remove('hidden');
+
+      const modal = document.getElementById('studentModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeStudentModal() {
+      const modal = document.getElementById('studentModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAddStudentMode(mode) {
+      const singleForm = document.getElementById('singleStudentForm');
+      const bulkForm = document.getElementById('bulkStudentForm');
+      const tabSingle = document.getElementById('tabSingleStudentBtn');
+      const tabBulk = document.getElementById('tabBulkStudentBtn');
+
+      if (mode === 'bulk') {
+        singleForm.classList.add('hidden');
+        bulkForm.classList.remove('hidden');
+        tabBulk.className = 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-[#fffdf9] text-[#5c7863] shadow-xs transition cursor-pointer';
+        tabSingle.className = 'py-1.5 px-3 rounded-lg text-xs font-semibold text-stone-600 hover:text-[#3d3834] transition cursor-pointer';
+      } else {
+        bulkForm.classList.add('hidden');
+        singleForm.classList.remove('hidden');
+        tabSingle.className = 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-[#fffdf9] text-[#5c7863] shadow-xs transition cursor-pointer';
+        tabBulk.className = 'py-1.5 px-3 rounded-lg text-xs font-semibold text-stone-600 hover:text-[#3d3834] transition cursor-pointer';
+      }
+    }
+
+    function handleSaveStudent(e) {
+      e.preventDefault();
+      const id = document.getElementById('editStudentIdInput').value;
+      const name = document.getElementById('studentNameInput').value.trim();
+      if (!name) return;
+
+      const profileFields = {
+        name,
+        grade: document.getElementById('studentGradeInput').value.trim(),
+        iepGoals: document.getElementById('studentIepInput').value.trim(),
+        accommodations: document.getElementById('studentAccommInput').value.trim(),
+        triggers: document.getElementById('studentTriggersInput').value.trim(),
+        strategies: document.getElementById('studentStrategiesInput').value.trim()
+      };
+
+      if (id) {
+        const idx = state.students.findIndex(s => s.id === id);
+        if (idx > -1) {
+          state.students[idx] = { ...state.students[idx], ...profileFields };
+        }
+        showToast('Student profile updated');
+      } else {
+        const newStu = {
+          id: 'stu_' + Date.now(),
+          colorIndex: state.students.length % AVATAR_COLORS.length,
+          ...profileFields
+        };
+        state.students.push(newStu);
+        state.selectedStudentId = newStu.id;
+        state.composer.studentIds = [newStu.id];
+        showToast(`${name} added to roster`);
+      }
+
+      saveToStorage();
+      closeStudentModal();
+      renderAll();
+    }
+
+    function handleBulkSaveStudents() {
+      const raw = document.getElementById('bulkStudentTextarea').value || '';
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        showToast('Please paste at least one student name.');
+        return;
+      }
+
+      const existingNames = new Set(state.students.map(s => s.name.trim().toLowerCase()));
+      let addedCount = 0;
+      let skippedCount = 0;
+
+      lines.forEach((line, i) => {
+        const parts = line.split(/\s+-\s+/);
+        const name = parts[0].trim();
+        const grade = parts[1] ? parts[1].trim() : '';
+        if (!name) return;
+
+        if (existingNames.has(name.toLowerCase())) {
+          skippedCount++;
+          return;
+        }
+        existingNames.add(name.toLowerCase());
+        state.students.push({
+          id: 'stu_' + Date.now() + '_' + i,
+          name,
+          grade,
+          colorIndex: (state.students.length + i) % AVATAR_COLORS.length,
+          iepGoals: '',
+          accommodations: '',
+          triggers: '',
+          strategies: ''
+        });
+        addedCount++;
+      });
+
+      saveToStorage();
+      closeStudentModal();
+      renderAll();
+      if (skippedCount > 0) {
+        showToast(`Added ${addedCount} students (${skippedCount} duplicate skipped)`);
+      } else {
+        showToast(`Added ${addedCount} student${addedCount === 1 ? '' : 's'} to roster`);
+      }
+    }
+
+    function confirmDeleteStudent() {
+      const id = document.getElementById('editStudentIdInput').value;
+      const stu = state.students.find(s => s.id === id);
+      if (!stu) return;
+
+      openConfirmDialog(
+        `Remove ${stu.name}?`,
+        'This removes the student from your active roster. Existing group notes will remain.',
+        () => {
+          state.students = state.students.filter(s => s.id !== id);
+          state.composer.studentIds = state.composer.studentIds.filter(sid => sid !== id);
+          if (state.selectedStudentId === id) {
+            state.selectedStudentId = 'ALL';
+          }
+          if (document.getElementById('editingNoteId').value) {
+            resetComposer();
+          }
+          saveToStorage();
+          closeStudentModal();
+          renderAll();
+          showToast(`${stu.name} removed`);
+        }
+      );
+    }
+
+    // =========================================================================
+    // 9. SETTINGS, EXPORTS & BACKUPS
+    // =========================================================================
+    function openSettingsModal() {
+      updateSyncUiStatus();
+      document.getElementById('autoLockTimeoutSelect').value = String(lockState.autoLockMinutes || 0);
+      document.getElementById('lockOnHideCheckbox').checked = Boolean(lockState.lockOnHide);
+      document.getElementById('newPinInput').value = '';
+
+      renderSettingsTagList();
+      renderSettingsStemList();
+
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderSettingsTagList() {
+      const container = document.getElementById('settingsTagsList');
+      container.innerHTML = state.tags.map(tag => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#faf7f2] border border-[#e3d9cc] text-xs font-medium text-[#463f3a]">
+          <span>${escapeHtml(tag)}</span>
+          <button type="button" onclick="removeTagFromSettings('${escapeJs(tag)}')" class="text-stone-400 hover:text-[#96524a] font-bold cursor-pointer" title="Remove Tag">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function removeTagFromSettings(tag) {
+      if (state.tags.length <= 1) {
+        showToast('Keep at least one category tag.');
+        return;
+      }
+      state.tags = state.tags.filter(t => t !== tag);
+      state.composer.selectedTags = state.composer.selectedTags.filter(t => t !== tag);
+      saveToStorage();
+      renderSettingsTagList();
+      renderCategoryTagChips();
+      renderFilterTagOptions();
+    }
+
+    function renderSettingsStemList() {
+      const container = document.getElementById('settingsStemsList');
+      container.innerHTML = state.stems.map((stem, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#faf7f2] border border-[#e3d9cc] text-xs font-medium text-[#463f3a]">
+          <span>${escapeHtml(stem)}</span>
+          <button type="button" onclick="removeStemFromSettings(${idx})" class="text-stone-400 hover:text-[#96524a] font-bold cursor-pointer" title="Remove Stem">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function removeStemFromSettings(idx) {
+      state.stems.splice(idx, 1);
+      saveToStorage();
+      renderSettingsStemList();
+      renderQuickStems();
+    }
+
+    function exportFilteredCSV() {
+      const notes = getFilteredNotes();
+      if (notes.length === 0) {
+        showToast('No observations in current view to export.');
+        return;
+      }
+
+      const headers = ['Date', 'Time', 'Students', 'Setting', 'Entry Type', 'Observation Summary', 'Tags', 'Flagged', 'Follow-Up Status', 'Follow-Up Action'];
+      const rows = notes.map(n => {
+        const names = n.studentIds.map(id => state.students.find(s => s.id === id)?.name || 'Unknown').join('; ');
+        const summary = getNotePlainSummary(n);
+        const followStatus = n.flagged ? (n.followUpResolved ? 'RESOLVED' : 'OPEN') : '';
+        return [
+          n.date,
+          n.time,
+          names,
+          n.setting || '',
+          n.type,
+          summary,
+          (n.tags || []).join('; '),
+          n.flagged ? 'YES' : 'NO',
+          followStatus,
+          n.followUpAction || ''
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+      });
+
+      const csvContent = [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `SSP_Notes_${getTodayISO()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('CSV exported');
+    }
+
+    function printReport() {
+      if (lockState.isLocked) return;
+      const meta = document.getElementById('printReportMeta');
+      const targetName = state.selectedStudentId === 'ALL'
+        ? 'All SSP Students'
+        : (state.students.find(s => s.id === state.selectedStudentId)?.name || 'Student');
+      meta.textContent = `Student / Scope: ${targetName} • Printed on ${new Date().toLocaleDateString()}`;
+      window.print();
+    }
+
+    function exportJSONBackup() {
+      const backup = {
+        exportedAt: new Date().toISOString(),
+        students: state.students,
+        notes: state.notes,
+        tags: state.tags,
+        stems: state.stems
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `SSP_Logbook_Backup_${getTodayISO()}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Backup file downloaded');
+    }
+
+    function importJSONBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.students) || !Array.isArray(parsed.notes)) {
+            throw new Error('Invalid backup format');
+          }
+          state.students = parsed.students;
+          state.notes = parsed.notes;
+          if (Array.isArray(parsed.tags) && parsed.tags.length > 0) state.tags = parsed.tags;
+          if (Array.isArray(parsed.stems) && parsed.stems.length > 0) state.stems = parsed.stems;
+          state.selectedStudentId = 'ALL';
+          saveToStorage();
+          closeSettingsModal();
+          renderAll();
+          showToast('Classroom backup restored');
+        } catch (err) {
+          showToast('Could not read backup file.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearAllClassroomData() {
+      openConfirmDialog(
+        'Clear All Classroom Data?',
+        'This will permanently delete all sample/current students and observations so you can start with an empty roster.',
+        () => {
+          state.students = [];
+          state.notes = [];
+          state.selectedStudentId = 'ALL';
+          state.composer.studentIds = [];
+          saveToStorage();
+          closeSettingsModal();
+          renderAll();
+          showToast('Classroom cleared — ready for your roster');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 10. PRIVACY LOCK & PIN SCREEN LOGIC
+    // =========================================================================
+    function loadLockSettings() {
+      try {
+        const raw = localStorage.getItem(LOCK_SETTINGS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          lockState = { ...lockState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Lock settings fallback used');
+      }
+      if (lockState.isCustomPin) {
+        const hint = document.getElementById('defaultPinHint');
+        if (hint) hint.classList.add('hidden');
+      }
+    }
+
+    function saveLockSettings() {
+      try {
+        localStorage.setItem(LOCK_SETTINGS_KEY, JSON.stringify(lockState));
+      } catch (e) {
+        console.warn('Could not persist lock settings');
+      }
+    }
+
+    async function hashPin(pinStr) {
+      if (window.crypto && window.crypto.subtle) {
+        const msgBuffer = new TextEncoder().encode(pinStr);
+        const hashBuffer = await window.crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return 'fallback_' + pinStr;
+    }
+
+    async function updateLockPin() {
+      const input = document.getElementById('newPinInput');
+      const val = (input.value || '').trim();
+      if (!/^\d{4}$/.test(val)) {
+        showToast('PIN must be exactly 4 digits.');
+        return;
+      }
+      lockState.pinHash = await hashPin(val);
+      lockState.isCustomPin = true;
+      saveLockSettings();
+      input.value = '';
+      const hint = document.getElementById('defaultPinHint');
+      if (hint) hint.classList.add('hidden');
+      showToast('4-digit Classroom PIN updated');
+    }
+
+    function updateLockSettings() {
+      lockState.autoLockMinutes = parseInt(document.getElementById('autoLockTimeoutSelect').value, 10) || 0;
+      lockState.lockOnHide = document.getElementById('lockOnHideCheckbox').checked;
+      saveLockSettings();
+      resetInactivityTimer();
+      showToast('Lock preferences saved');
+    }
+
+    function lockScreen() {
+      closeStudentModal();
+      closeSettingsModal();
+      closeConfirmDialog();
+      lockState.isLocked = true;
+      saveLockSettings();
+      applyLockVisualState(true);
+    }
+
+    function applyLockVisualState(locked) {
+      const overlay = document.getElementById('privacyLockOverlay');
+      const appRoot = document.getElementById('appRootContainer');
+      currentPinEntry = '';
+      updatePinDotsUI();
+      document.getElementById('pinErrorText').textContent = '';
+
+      if (locked) {
+        document.body.classList.add('is-locked');
+        appRoot.style.display = 'none';
+        overlay.classList.remove('hidden');
+        startLockClock();
+      } else {
+        document.body.classList.remove('is-locked');
+        overlay.classList.add('hidden');
+        appRoot.style.display = 'flex';
+        stopLockClock();
+        resetInactivityTimer();
+      }
+      refreshIcons();
+    }
+
+    function pressPinDigit(digit) {
+      if (currentPinEntry.length >= 4) return;
+      currentPinEntry += digit;
+      document.getElementById('pinErrorText').textContent = '';
+      updatePinDotsUI();
+      if (currentPinEntry.length === 4) {
+        verifyPinEntry();
+      }
+    }
+
+    function backspacePinEntry() {
+      currentPinEntry = currentPinEntry.slice(0, -1);
+      updatePinDotsUI();
+    }
+
+    function clearPinEntry() {
+      currentPinEntry = '';
+      document.getElementById('pinErrorText').textContent = '';
+      updatePinDotsUI();
+    }
+
+    function updatePinDotsUI() {
+      const dots = document.querySelectorAll('#pinDotsContainer .pin-dot');
+      dots.forEach((dot, idx) => {
+        if (idx < currentPinEntry.length) {
+          dot.className = 'pin-dot w-4 h-4 rounded-full bg-[#a3bfa8] border-2 border-[#a3bfa8] scale-110 transition-all';
+        } else {
+          dot.className = 'pin-dot w-4 h-4 rounded-full border-2 border-[#a89c8e] transition-all';
+        }
+      });
+    }
+
+    async function verifyPinEntry() {
+      const enteredHash = await hashPin(currentPinEntry);
+      if (enteredHash === lockState.pinHash || currentPinEntry === '1234' && !lockState.isCustomPin) {
+        lockState.isLocked = false;
+        saveLockSettings();
+        applyLockVisualState(false);
+        showToast('Workspace unlocked');
+      } else {
+        const container = document.getElementById('pinDotsContainer');
+        container.classList.add('animate-shake');
+        document.getElementById('pinErrorText').textContent = 'Incorrect PIN — please try again';
+        setTimeout(() => {
+          container.classList.remove('animate-shake');
+          currentPinEntry = '';
+          updatePinDotsUI();
+        }, 420);
+      }
+    }
+
+    function startLockClock() {
+      const updateClock = () => {
+        const now = new Date();
+        document.getElementById('lockScreenClock').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        document.getElementById('lockScreenDate').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' }) + ' • Screen Locked';
+      };
+      updateClock();
+      clearInterval(lockClockInterval);
+      lockClockInterval = setInterval(updateClock, 15000);
+    }
+
+    function stopLockClock() {
+      clearInterval(lockClockInterval);
+    }
+
+    function resetInactivityTimer() {
+      clearTimeout(inactivityTimer);
+      if (lockState.isLocked || !lockState.autoLockMinutes || lockState.autoLockMinutes <= 0) return;
+      inactivityTimer = setTimeout(() => {
+        lockScreen();
+      }, lockState.autoLockMinutes * 60 * 1000);
+    }
+
+    function setupActivityListeners() {
+      ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+        window.addEventListener(evt, () => {
+          if (!lockState.isLocked) resetInactivityTimer();
+        }, { passive: true });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && lockState.lockOnHide && !lockState.isLocked) {
+          lockScreen();
+        }
+      });
+
+      // Keyboard PIN entry when locked & Ctrl/Cmd+L shortcut when unlocked
+      let lastEscTime = 0;
+      window.addEventListener('keydown', (e) => {
+        if (lockState.isLocked) {
+          if (/^\d$/.test(e.key)) {
+            e.preventDefault();
+            pressPinDigit(e.key);
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            backspacePinEntry();
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            clearPinEntry();
+          }
+          return;
+        }
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
+          e.preventDefault();
+          lockScreen();
+        } else if (e.key === 'Escape') {
+          const now = Date.now();
+          if (now - lastEscTime < 450) {
+            lockScreen();
+          }
+          lastEscTime = now;
+        }
+      });
+    }
+
+    // =========================================================================
+    // 11. HELPERS, DIALOGS & FORMATTING
+    // =========================================================================
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getInitials(name) {
+      const parts = (name || '').trim().split(/\s+/);
+      if (parts.length === 0) return '?';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return '';
+      if (isoDate === getTodayISO()) return 'Today';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatDisplayTime(timeStr) {
+      if (!timeStr) return '';
+      const [hh, mm] = timeStr.split(':').map(Number);
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      const h12 = hh % 12 || 12;
+      return `${h12}:${String(mm).padStart(2, '0')} ${ampm}`;
+    }
+
+    function getNotePlainSummary(note) {
+      if (note.type === 'abc') {
+        return `[ABC - ${note.intensity || 'Mild'}] A: ${note.antecedent || '-'} | B: ${note.behavior || '-'} | C: ${note.consequence || '-'}`;
+      }
+      if (note.type === 'skill') {
+        return `[${note.promptLevel || 'Skill'}${note.skillScore ? ' - ' + note.skillScore : ''}] ${note.skillNote || ''}`;
+      }
+      if (note.type === 'contact') {
+        return `[${note.contactType || 'Contact'}] ${note.contactNote || ''}`;
+      }
+      return note.text || '';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 2800);
+    }
+
+    function openConfirmDialog(title, message, onConfirm) {
+      const modal = document.getElementById('customConfirmModal');
+      document.getElementById('confirmDialogTitle').textContent = title;
+      document.getElementById('confirmDialogMessage').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+      const okBtn = document.getElementById('confirmOkBtn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        cancelBtn.onclick = null;
+        okBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function closeConfirmDialog() {
+      const modal = document.getElementById('customConfirmModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+  </script>
+</body>
+</html>
