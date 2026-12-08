@@ -12,6 +12,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- LZ-String Compression & QRCode Generator for Instant Magic Sync -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -665,18 +668,66 @@
       </div>
       <div class="p-5 overflow-y-auto space-y-5 text-xs">
 
-        <!-- Multi-Device Live Sync Section -->
+        <!-- OPTION A: INSTANT QR CODE / MAGIC SYNC LINK (ZERO SETUP) -->
+        <div class="p-4 rounded-xl bg-[#fbf5e8]/90 border border-[#e8d5b0] space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="qr-code" class="w-4 h-4 text-[#85622c]"></i>
+              <h4 class="font-bold text-[#3d3834] text-sm">Instant QR Code & Magic Sync Link</h4>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fffdf9] text-[#85622c] border border-[#e8d5b0]">Zero Setup</span>
+          </div>
+          <p class="text-stone-600 leading-relaxed">
+            Transfer & merge your classroom notes between your iPad and laptop with zero accounts—just scan the QR code with your iPad camera or AirDrop/message the Magic Link.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="generateMagicSyncTransfer()" class="flex-1 py-2.5 px-3 bg-[#85622c] hover:bg-[#6e5022] text-[#fffdf9] rounded-xl font-semibold shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5">
+              <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+              <span>Generate QR & Sync Link</span>
+            </button>
+          </div>
+
+          <!-- QR Code & Copy Link Output Drawer -->
+          <div id="magicSyncOutputBox" class="hidden pt-2 border-t border-[#e8d5b0] space-y-3">
+            <div class="flex flex-col sm:flex-row items-center gap-4 bg-[#fffdf9] p-3.5 rounded-xl border border-[#e8d5b0]">
+              <div id="magicQrContainer" class="p-2 bg-white rounded-xl border border-stone-200 shrink-0 flex items-center justify-center"></div>
+              <div class="space-y-2 text-center sm:text-left min-w-0 flex-1">
+                <div class="font-bold text-[#3d3834] text-xs">Scan with iPad Camera or Copy Link</div>
+                <p class="text-[11px] text-stone-500 leading-relaxed">
+                  Opening this link on your other device will automatically merge all new students and observations without overwriting existing ones.
+                </p>
+                <button type="button" onclick="copyMagicSyncLink()" class="px-3 py-1.5 bg-[#f3ede4] hover:bg-[#e8e0d5] text-[#463f3a] rounded-lg font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                  <span>Copy Magic Sync Link</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OPTION B: AUTOMATIC REAL-TIME CLOUD SYNC (OWN FIREBASE URL) -->
         <div class="p-4 rounded-xl bg-[#e9f0ea]/75 border border-[#c8d9cb] space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <i data-lucide="refresh-cw" class="w-4 h-4 text-[#4a6350]"></i>
-              <h4 class="font-bold text-[#3d3834] text-sm">iPad & Laptop Instant Sync</h4>
+              <h4 class="font-bold text-[#3d3834] text-sm">Automatic Real-Time Cloud Sync</h4>
             </div>
             <span id="modalSyncStateBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fffdf9] text-stone-500 border border-[#d5e0d7]">Not Linked</span>
           </div>
           <p class="text-stone-600 leading-relaxed">
-            Sync your classroom notes between your iPad and laptop automatically—no file downloads needed. Generate a <strong>Classroom Sync Code</strong> on one device, then enter it on your other device.
+            Want automatic live sync without scanning? Paste your free <strong>Firebase Realtime Database URL</strong> and a shared <strong>Classroom Sync Code</strong> on both devices.
           </p>
+
+          <!-- Step 1: Custom Firebase Realtime Database URL -->
+          <div class="space-y-1">
+            <label class="block text-[11px] font-semibold text-[#463f3a]">Firebase Realtime Database URL</label>
+            <div class="flex gap-2">
+              <input type="url" id="customFirebaseUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" class="flex-1 px-3 py-2 bg-[#fffdf9] border border-[#c8d9cb] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+              <button type="button" onclick="saveCustomFirebaseUrl()" class="px-3 py-2 bg-[#fffdf9] hover:bg-[#f3ede4] border border-[#c8d9cb] text-[#3d3834] rounded-xl font-semibold transition cursor-pointer shrink-0">
+                Save URL
+              </button>
+            </div>
+          </div>
 
           <!-- State A: Not Linked Yet -->
           <div id="syncUnlinkedPanel" class="space-y-3 pt-1">
@@ -834,25 +885,59 @@
   <!-- FIREBASE REALTIME CLOUD SYNC BRIDGE                                   -->
   <!-- ===================================================================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getDatabase, ref, set, get, onValue, off } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
-    const firebaseConfig = {
-      databaseURL: "https://ssp-logbook-sync-default-rtdb.firebaseio.com"
-    };
-
+    const CUSTOM_DB_URL_KEY = 'ssp_custom_firebase_db_url_v1';
+    let firebaseAppInstance = null;
     let db = null;
     let activeRef = null;
 
-    try {
-      const app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
-    } catch (e) {
-      console.warn("Cloud bridge init fallback:", e);
+    async function initBridgeWithUrl(dbUrl) {
+      if (activeRef) {
+        try { off(activeRef); } catch (_) {}
+        activeRef = null;
+      }
+      if (firebaseAppInstance) {
+        try { await deleteApp(firebaseAppInstance); } catch (_) {}
+        firebaseAppInstance = null;
+        db = null;
+      }
+      const cleanUrl = (dbUrl || '').trim().replace(/\/+$/, '');
+      if (!cleanUrl || !cleanUrl.startsWith('https://')) {
+        return false;
+      }
+      try {
+        firebaseAppInstance = initializeApp({ databaseURL: cleanUrl }, 'ssp_sync_' + Date.now());
+        db = getDatabase(firebaseAppInstance);
+        return true;
+      } catch (e) {
+        console.warn("Firebase URL init error:", e);
+        db = null;
+        return false;
+      }
+    }
+
+    const savedUrl = localStorage.getItem(CUSTOM_DB_URL_KEY) || '';
+    if (savedUrl) {
+      await initBridgeWithUrl(savedUrl);
     }
 
     window.SSPCloudBridge = {
       isReady: () => Boolean(db),
+      configureUrl: async (newUrl) => {
+        const cleanUrl = (newUrl || '').trim().replace(/\/+$/, '');
+        if (!cleanUrl) {
+          localStorage.removeItem(CUSTOM_DB_URL_KEY);
+          await initBridgeWithUrl('');
+          return false;
+        }
+        const ok = await initBridgeWithUrl(cleanUrl);
+        if (ok) {
+          localStorage.setItem(CUSTOM_DB_URL_KEY, cleanUrl);
+        }
+        return ok;
+      },
       pushData: async (syncCode, payload) => {
         if (!db || !syncCode) return false;
         try {
@@ -930,13 +1015,14 @@
     const STORAGE_KEY = 'ssp_classroom_logbook_v1';
     const LOCK_SETTINGS_KEY = 'ssp_lock_settings_v1';
     const SYNC_CODE_STORAGE_KEY = 'ssp_cloud_sync_code_v1';
+    const CUSTOM_DB_URL_STORAGE_KEY = 'ssp_custom_firebase_db_url_v1';
 
     const DEFAULT_TAGS = [
       'Self-Regulation',
       'Communication',
       'Social / Peer',
       'Sensory',
-      'Academic',
+      'Academic / IEP',
       'Task Initiation',
       'Transition',
       'Life Skills',
@@ -944,23 +1030,22 @@
     ];
 
     const DEFAULT_STEMS = [
-      'Transitioned calmly with visual schedule.',
+      'Transitioned calmly with visual timer.',
       'Requested sensory break independently.',
+      'Initiated peer interaction during group work.',
       'Completed task with 1 verbal prompt.',
-      'Engaged positively with peer during group activity.',
-      'Used regulation strategy to de-escalate.'
+      'Used AAC / visual board to communicate need.'
     ];
 
     const AVATAR_COLORS = [
       'bg-[#e9f0ea] text-[#4e6b55]',
       'bg-[#fbf2ef] text-[#9e5b52]',
-      'bg-[#f3eef6] text-[#6e5a78]',
-      'bg-[#ebf2f5] text-[#4f6d7a]',
       'bg-[#fbf5e8] text-[#85622c]',
-      'bg-[#f2ece4] text-[#6b5b4b]'
+      'bg-[#f3eef6] text-[#6e5a78]',
+      'bg-[#eaf1f4] text-[#4c6978]',
+      'bg-[#f4ece6] text-[#7d5a44]'
     ];
 
-    // Main Application State
     let state = {
       students: [],
       notes: [],
@@ -1012,6 +1097,7 @@
       try {
         loadLockSettings();
         loadFromStorage();
+        const incomingMerged = checkAndImportMagicSyncHash();
         setDefaultComposerDateTime();
         renderAll();
         setupActivityListeners();
@@ -1020,6 +1106,9 @@
         }
         if (activeSyncCode && window.SSPCloudBridge && window.SSPCloudBridge.isReady()) {
           window.initCloudSyncIfLinked();
+        }
+        if (incomingMerged) {
+          showToast(`Synced & merged ${incomingMerged.addedStudents} new students and ${incomingMerged.addedNotes} notes!`);
         }
       } catch (err) {
         console.error('Initialization error:', err);
@@ -1158,8 +1247,161 @@
     }
 
     // =========================================================================
-    // 3. CLOUD SYNC LOGIC (REAL-TIME IPAD <-> LAPTOP TRANSFER)
+    // 3. CLOUD SYNC & MAGIC QR TRANSFER LOGIC (IPAD <-> LAPTOP)
     // =========================================================================
+    let latestMagicSyncUrl = '';
+
+    function generateMagicSyncTransfer() {
+      if (typeof window.LZString === 'undefined') {
+        showToast('Compression helper still loading — try again in a second.');
+        return;
+      }
+      const compactPayload = {
+        v: 1,
+        s: state.students,
+        n: state.notes,
+        t: state.tags,
+        m: state.stems
+      };
+      const compressed = window.LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
+      const baseUrl = window.location.href.split('#')[0];
+      latestMagicSyncUrl = `${baseUrl}#sspsync=${compressed}`;
+
+      const outputBox = document.getElementById('magicSyncOutputBox');
+      const qrContainer = document.getElementById('magicQrContainer');
+      outputBox.classList.remove('hidden');
+      qrContainer.innerHTML = '';
+
+      if (typeof window.QRCode !== 'undefined' && latestMagicSyncUrl.length < 2800) {
+        new window.QRCode(qrContainer, {
+          text: latestMagicSyncUrl,
+          width: 148,
+          height: 148,
+          colorDark: '#3d3834',
+          colorLight: '#ffffff',
+          correctLevel: window.QRCode.CorrectLevel.L
+        });
+      } else {
+        qrContainer.innerHTML = `<div class="w-36 h-36 flex flex-col items-center justify-center text-center p-2 text-[11px] text-stone-500"><span>Logbook is large for a single QR code — use <strong>Copy Magic Sync Link</strong> to AirDrop or message it!</span></div>`;
+      }
+      refreshIcons();
+    }
+
+    function copyMagicSyncLink() {
+      if (!latestMagicSyncUrl) {
+        generateMagicSyncTransfer();
+      }
+      const tempInput = document.createElement('input');
+      tempInput.value = latestMagicSyncUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Magic Sync Link copied! Paste in AirDrop, Messages, or Email.');
+      } catch (e) {
+        showToast('Could not auto-copy link.');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function checkAndImportMagicSyncHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#sspsync=')) return null;
+        if (typeof window.LZString === 'undefined') return null;
+
+        const encoded = hash.slice('#sspsync='.length);
+        const decompressed = window.LZString.decompressFromEncodedURIComponent(encoded);
+        if (!decompressed) return null;
+
+        const parsed = JSON.parse(decompressed);
+        const incomingStudents = Array.isArray(parsed.s) ? parsed.s : [];
+        const incomingNotes = Array.isArray(parsed.n) ? parsed.n : [];
+        const incomingTags = Array.isArray(parsed.t) ? parsed.t : [];
+        const incomingStems = Array.isArray(parsed.m) ? parsed.m : [];
+
+        // Merge students by ID or case-insensitive name without overwriting local data
+        const existingStudentIds = new Set(state.students.map(s => s.id));
+        const existingStudentNames = new Set(state.students.map(s => s.name.trim().toLowerCase()));
+        const idRemap = {};
+        let addedStudents = 0;
+
+        incomingStudents.forEach(stu => {
+          const matchByName = state.students.find(s => s.name.trim().toLowerCase() === (stu.name || '').trim().toLowerCase());
+          if (existingStudentIds.has(stu.id)) {
+            idRemap[stu.id] = stu.id;
+          } else if (matchByName) {
+            idRemap[stu.id] = matchByName.id;
+          } else {
+            state.students.push(stu);
+            existingStudentIds.add(stu.id);
+            existingStudentNames.add((stu.name || '').trim().toLowerCase());
+            idRemap[stu.id] = stu.id;
+            addedStudents++;
+          }
+        });
+
+        // Merge notes by unique ID
+        const existingNoteIds = new Set(state.notes.map(n => n.id));
+        let addedNotes = 0;
+        incomingNotes.forEach(note => {
+          if (!existingNoteIds.has(note.id)) {
+            const remappedNote = {
+              ...note,
+              studentIds: (note.studentIds || []).map(id => idRemap[id] || id)
+            };
+            state.notes.push(remappedNote);
+            existingNoteIds.add(note.id);
+            addedNotes++;
+          }
+        });
+
+        incomingTags.forEach(tag => {
+          if (!state.tags.includes(tag)) state.tags.push(tag);
+        });
+        incomingStems.forEach(stem => {
+          if (!state.stems.includes(stem)) state.stems.push(stem);
+        });
+
+        saveToStorage();
+        // Clean hash from address bar so refreshing doesn't re-trigger
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        return { addedStudents, addedNotes };
+      } catch (err) {
+        console.warn('Magic sync hash parse skipped:', err);
+        return null;
+      }
+    }
+
+    async function saveCustomFirebaseUrl() {
+      const input = document.getElementById('customFirebaseUrlInput');
+      const urlVal = (input?.value || '').trim();
+      if (!window.SSPCloudBridge) return;
+
+      if (!urlVal) {
+        await window.SSPCloudBridge.configureUrl('');
+        updateSyncUiStatus();
+        showToast('Database URL cleared');
+        return;
+      }
+
+      if (!urlVal.startsWith('https://') || !urlVal.includes('firebaseio.com') && !urlVal.includes('firebasedatabase.app')) {
+        showToast('Please enter a valid https://...firebaseio.com URL');
+        return;
+      }
+
+      const ok = await window.SSPCloudBridge.configureUrl(urlVal);
+      if (ok) {
+        updateSyncUiStatus();
+        if (activeSyncCode) {
+          window.initCloudSyncIfLinked();
+        }
+        showToast('Firebase Database URL connected!');
+      } else {
+        showToast('Could not connect to that Database URL.');
+      }
+    }
+
     window.initCloudSyncIfLinked = async function () {
       if (!activeSyncCode || !window.SSPCloudBridge || !window.SSPCloudBridge.isReady()) return;
       updateSyncUiStatus();
@@ -1185,7 +1427,8 @@
 
     async function createNewSyncCode() {
       if (!window.SSPCloudBridge || !window.SSPCloudBridge.isReady()) {
-        showToast('Cloud sync is initializing—please try again in a second.');
+        showToast('Please paste and save your Firebase Database URL above first.');
+        document.getElementById('customFirebaseUrlInput')?.focus();
         return;
       }
       const newCode = generateReadableSyncCode();
@@ -1204,9 +1447,11 @@
         startListeningToSyncCode(activeSyncCode);
         updateSyncUiStatus();
         refreshIcons();
-        showToast('Sync Code created! Enter it on your other device.');
+        showToast('Sync Code created! Enter the same URL & code on your other device.');
       } else {
-        showToast('Could not activate Sync Code. Please check internet connection.');
+        activeSyncCode = '';
+        localStorage.removeItem(SYNC_CODE_STORAGE_KEY);
+        showToast('Database write blocked—check Firebase Realtime Database rules (Test Mode).');
       }
     }
 
@@ -1218,13 +1463,14 @@
         return;
       }
       if (!window.SSPCloudBridge || !window.SSPCloudBridge.isReady()) {
-        showToast('Cloud sync is initializing—please try again in a second.');
+        showToast('Please paste and save your Firebase Database URL above first.');
+        document.getElementById('customFirebaseUrlInput')?.focus();
         return;
       }
 
       const result = await window.SSPCloudBridge.fetchOnce(code);
       if (!result || !result.payload) {
-        showToast('Sync Code not found. Double-check spelling and try again.');
+        showToast('Sync Code not found on this database URL.');
         return;
       }
 
@@ -2408,6 +2654,11 @@
     // 9. SETTINGS, EXPORTS & BACKUPS
     // =========================================================================
     function openSettingsModal() {
+      const urlInput = document.getElementById('customFirebaseUrlInput');
+      if (urlInput) {
+        urlInput.value = localStorage.getItem(CUSTOM_DB_URL_STORAGE_KEY) || '';
+      }
+      document.getElementById('magicSyncOutputBox')?.classList.add('hidden');
       updateSyncUiStatus();
       document.getElementById('autoLockTimeoutSelect').value = String(lockState.autoLockMinutes || 0);
       document.getElementById('lockOnHideCheckbox').checked = Boolean(lockState.lockOnHide);
