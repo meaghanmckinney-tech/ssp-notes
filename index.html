@@ -324,27 +324,25 @@
                 <input type="time" id="entryTimeInput" class="w-full px-3 py-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs font-medium text-[#463f3a] focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-stone-500 mb-1">Setting / Activity</label>
+                <label class="block text-[11px] font-semibold text-stone-500 mb-1">Setting / Block</label>
                 <select id="entrySettingSelect" class="w-full px-3 py-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs font-medium text-[#463f3a] focus:outline-none focus:ring-2 focus:ring-[#74937c]">
-                  <option value="Morning Arrival / Circle">Morning Arrival / Circle</option>
+                  <option value="Morning Arrival">Morning Arrival</option>
                   <option value="Small Group Instruction">Small Group Instruction</option>
-                  <option value="1-on-1 Support">1-on-1 Support</option>
                   <option value="Independent Work">Independent Work</option>
                   <option value="Transition">Transition</option>
-                  <option value="Sensory / Calming Space">Sensory / Calming Space</option>
+                  <option value="Sensory / Regulation Break">Sensory / Regulation Break</option>
                   <option value="Lunch / Recess">Lunch / Recess</option>
-                  <option value="Specialist / Gym / Art">Specialist / Gym / Art</option>
-                  <option value="Life Skills / Community">Life Skills / Community</option>
+                  <option value="Inclusion / Gen Ed">Inclusion / Gen Ed</option>
                   <option value="Other">Other</option>
                 </select>
               </div>
             </div>
 
-            <!-- MODE 1: STANDARD ANECDOTAL FIELD + ONE-TAP STEMS -->
+            <!-- MODE 1: ANECDOTAL OBSERVATION FIELDS -->
             <div id="modeFieldsAnecdotal" class="space-y-2.5">
               <div>
                 <div class="flex items-center justify-between mb-1">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500">One-Tap Stems</span>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400">One-Tap Phrase Stems</span>
                   <button type="button" onclick="toggleAddStemInput()" class="text-[11px] font-semibold text-[#5c7863] hover:text-[#465e4c] flex items-center gap-0.5 cursor-pointer">
                     <i data-lucide="plus" class="w-3 h-3"></i> New Stem
                   </button>
@@ -353,45 +351,92 @@
                   <!-- Populated dynamically -->
                 </div>
                 <div id="newStemCreator" class="hidden mt-2 flex items-center gap-2">
-                  <input type="text" id="newStemInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomStem();}" placeholder="e.g., Used calm-down corner independently when frustrated" class="flex-1 px-3 py-1.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
-                  <button type="button" onclick="addCustomStem()" class="px-3 py-1.5 bg-[#74937c] text-[#fffdf9] rounded-xl text-xs font-semibold hover:bg-[#62806a]">Save Stem</button>
+                  <input type="text" id="newStemInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomStem();}" placeholder="Add reusable phrase stem..." class="flex-1 px-3 py-1.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+                  <button type="button" onclick="addCustomStem()" class="px-3 py-1.5 bg-[#74937c] text-[#fffdf9] rounded-xl text-xs font-semibold hover:bg-[#62806a]">Save</button>
                 </div>
               </div>
 
               <div>
-                <label for="anecdotalTextInput" class="block text-[11px] font-semibold text-stone-500 mb-1">Objective Observation <span class="text-stone-400 font-normal">(Tip: Use iPad keyboard mic for voice-to-text)</span></label>
-                <textarea id="anecdotalTextInput" rows="3" placeholder="Record what you observed objectively (what the student did, said, or accomplished)..." class="w-full p-3 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-sm text-[#3d3834] placeholder-stone-400 focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c] leading-relaxed"></textarea>
+                <label class="block text-[11px] font-semibold text-stone-500 mb-1">Objective Observation Note</label>
+                <textarea id="anecdotalTextInput" rows="3" placeholder="Record what you saw and heard objectively (or tap a quick stem above)..." class="w-full p-3 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-sm text-[#3d3834] focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c] transition"></textarea>
               </div>
             </div>
 
-            <!-- MODE 2: ABC BEHAVIOR FIELDS -->
-            <div id="modeFieldsAbc" class="hidden space-y-3 bg-[#fbf2ef]/70 p-3.5 rounded-xl border border-[#efd7d0]">
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div>
-                  <label class="block text-[11px] font-bold text-[#9e5b52] uppercase tracking-wider mb-1">A — Antecedent (Before)</label>
-                  <textarea id="abcAntecedentInput" rows="2" placeholder="What happened right before? (e.g., transition warning, peer took toy, task demand)" class="w-full p-2.5 bg-[#fffdf9] border border-[#e6c9c1] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#c47d73]"></textarea>
+            <!-- MODE 2: ONE-TAP ABC BEHAVIOR FIELDS (Integrated One-Tap ABC Logger) -->
+            <div id="modeFieldsAbc" class="hidden space-y-3 bg-[#fbf2ef]/75 p-3.5 rounded-xl border border-[#efd7d0]">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#9e5b52]">One-Tap ABC Logger</span>
+                  <span id="abcActiveBipStudentLabel" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#fffdf9] text-[#9e5b52] border border-[#efd7d0]">Default BIP</span>
                 </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-[#9e5b52] uppercase tracking-wider mb-1">B — Behavior (Observable)</label>
-                  <textarea id="abcBehaviorInput" rows="2" placeholder="Exact observable actions/words (e.g., dropped to floor, covered ears, yelled)" class="w-full p-2.5 bg-[#fffdf9] border border-[#e6c9c1] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#c47d73]"></textarea>
+                <button type="button" onclick="openAbcBipCustomizerModal()" class="text-[11px] font-semibold text-[#9e5b52] hover:text-[#7c433b] flex items-center gap-1 bg-[#fffdf9] px-2.5 py-1 rounded-lg border border-[#efd7d0] transition cursor-pointer">
+                  <i data-lucide="sliders-horizontal" class="w-3 h-3"></i>
+                  <span>Customize ABC Tags</span>
+                </button>
+              </div>
+
+              <!-- 3-Column One-Tap A / B / C Grid -->
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
+                <!-- A: Antecedent -->
+                <div class="bg-[#fffdf9] rounded-xl border border-[#efd7d0] p-2.5 flex flex-col justify-between space-y-2">
+                  <div>
+                    <div class="flex items-center justify-between gap-1 mb-2 bg-[#d97d6a] text-[#fffdf9] px-2.5 py-1 rounded-lg">
+                      <span class="text-xs font-bold">A — Antecedent</span>
+                      <span id="abcBadgeA" class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-white/25 truncate max-w-[100px]">Tap</span>
+                    </div>
+                    <div id="abcQuickGridA" class="grid grid-cols-2 gap-1.5"></div>
+                  </div>
+                  <input type="text" id="abcAntecedentInput" oninput="handleAbcCustomText('A', this.value)" placeholder="Or type custom antecedent..." class="w-full px-2.5 py-1.5 bg-[#faf7f2] border border-[#e6c9c1] rounded-lg text-xs focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#c47d73]" />
                 </div>
-                <div>
-                  <label class="block text-[11px] font-bold text-[#9e5b52] uppercase tracking-wider mb-1">C — Consequence / Response</label>
-                  <textarea id="abcConsequenceInput" rows="2" placeholder="Staff response & recovery (e.g., offered visual break card, returned to desk in 4m)" class="w-full p-2.5 bg-[#fffdf9] border border-[#e6c9c1] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#c47d73]"></textarea>
+
+                <!-- B: Behavior -->
+                <div class="bg-[#fffdf9] rounded-xl border border-[#e8d5b0] p-2.5 flex flex-col justify-between space-y-2">
+                  <div>
+                    <div class="flex items-center justify-between gap-1 mb-2 bg-[#e8bf74] text-[#3d3834] px-2.5 py-1 rounded-lg">
+                      <span class="text-xs font-bold">B — Behavior</span>
+                      <span id="abcBadgeB" class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-white/60 truncate max-w-[100px]">Tap</span>
+                    </div>
+                    <div id="abcQuickGridB" class="grid grid-cols-2 gap-1.5"></div>
+                  </div>
+                  <input type="text" id="abcBehaviorInput" oninput="handleAbcCustomText('B', this.value)" placeholder="Or type custom behavior..." class="w-full px-2.5 py-1.5 bg-[#faf7f2] border border-[#e8d5b0] rounded-lg text-xs focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#c9a25e]" />
+                </div>
+
+                <!-- C: Consequence -->
+                <div class="bg-[#fffdf9] rounded-xl border border-[#c8d9cb] p-2.5 flex flex-col justify-between space-y-2">
+                  <div>
+                    <div class="flex items-center justify-between gap-1 mb-2 bg-[#74937c] text-[#fffdf9] px-2.5 py-1 rounded-lg">
+                      <span class="text-xs font-bold">C — Consequence</span>
+                      <span id="abcBadgeC" class="text-[10px] font-semibold px-1.5 py-0.2 rounded-full bg-white/25 truncate max-w-[100px]">Tap</span>
+                    </div>
+                    <div id="abcQuickGridC" class="grid grid-cols-2 gap-1.5"></div>
+                  </div>
+                  <input type="text" id="abcConsequenceInput" oninput="handleAbcCustomText('C', this.value)" placeholder="Or type custom consequence..." class="w-full px-2.5 py-1.5 bg-[#faf7f2] border border-[#c8d9cb] rounded-lg text-xs focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
                 </div>
               </div>
-              <div class="flex flex-wrap items-center gap-3 pt-1">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-semibold text-stone-600">Intensity:</span>
-                  <select id="abcIntensitySelect" class="px-2.5 py-1.5 bg-[#fffdf9] border border-[#e6c9c1] rounded-lg text-xs font-medium">
-                    <option value="Mild / Low">Mild / Low</option>
-                    <option value="Moderate">Moderate</option>
-                    <option value="High / Escalated">High / Escalated</option>
-                  </select>
+
+              <!-- Live A -> B -> C Summary Strip + Intensity + Duration -->
+              <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[#efd7d0]">
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  <span class="px-1.5 py-0.5 rounded bg-[#d97d6a] text-white text-[10px] font-bold">A</span>
+                  <span id="abcPreviewA" class="font-semibold text-stone-500">Tap trigger...</span>
+                  <span class="text-stone-400">→</span>
+                  <span class="px-1.5 py-0.5 rounded bg-[#e8bf74] text-[#3d3834] text-[10px] font-bold">B</span>
+                  <span id="abcPreviewB" class="font-semibold text-stone-500">Tap behavior...</span>
+                  <span class="text-stone-400">→</span>
+                  <span class="px-1.5 py-0.5 rounded bg-[#74937c] text-white text-[10px] font-bold">C</span>
+                  <span id="abcPreviewC" class="font-semibold text-stone-500">Tap response...</span>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-semibold text-stone-600">Duration:</span>
-                  <input type="text" id="abcDurationInput" placeholder="e.g. 3 mins" class="w-28 px-2.5 py-1.5 bg-[#fffdf9] border border-[#e6c9c1] rounded-lg text-xs" />
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex items-center gap-1" id="abcIntensityPills">
+                    <button type="button" onclick="selectAbcIntensity('Mild / Low')" data-intensity="Mild / Low" class="abc-int-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#74937c] bg-[#e9f0ea] text-[#4e6b55] cursor-pointer">1·Mild</button>
+                    <button type="button" onclick="selectAbcIntensity('Moderate')" data-intensity="Moderate" class="abc-int-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#e3d9cc] bg-[#fffdf9] text-stone-600 cursor-pointer">2·Mod</button>
+                    <button type="button" onclick="selectAbcIntensity('High / Escalated')" data-intensity="High / Escalated" class="abc-int-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#e3d9cc] bg-[#fffdf9] text-stone-600 cursor-pointer">3·High</button>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[11px] font-semibold text-stone-600">Duration:</span>
+                    <input type="text" id="abcDurationInput" placeholder="e.g. 3m" class="w-20 px-2 py-1 bg-[#fffdf9] border border-[#e6c9c1] rounded-lg text-xs" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -569,7 +614,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: ADD / EDIT STUDENT & BULK PASTE CLASS LIST                   -->
+  <!-- MODAL 1: ADD / EDIT STUDENT & IEP PROFILE (SINGLE + BULK PASTE)       -->
   <!-- ===================================================================== -->
   <div id="studentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3d3834]/45 backdrop-blur-xs p-4">
     <div class="bg-[#fffdf9] rounded-2xl border border-[#e8e0d5] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
@@ -580,9 +625,9 @@
         </button>
       </div>
 
-      <!-- Mode Switcher (Only visible when adding new students) -->
-      <div id="addStudentModeTabs" class="px-5 pt-3 bg-[#faf7f2] border-b border-[#efe8de]">
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#f0e9df] rounded-xl mb-3">
+      <!-- Mode Switch Tabs (Shown when adding new students) -->
+      <div id="addStudentModeTabs" class="px-5 pt-3">
+        <div class="grid grid-cols-2 gap-1.5 bg-[#f3ede4] p-1 rounded-xl">
           <button type="button" id="tabSingleStudentBtn" onclick="switchAddStudentMode('single')" class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-[#fffdf9] text-[#5c7863] shadow-xs transition cursor-pointer">
             Single Student + IEP Profile
           </button>
@@ -592,263 +637,278 @@
         </div>
       </div>
 
-      <!-- Single Student Form -->
-      <form id="singleStudentForm" onsubmit="handleSaveStudent(event)" class="p-5 overflow-y-auto space-y-4 text-sm">
-        <input type="hidden" id="editStudentIdInput" value="" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-[#463f3a] mb-1">Student Name or Initials *</label>
-            <input type="text" id="studentNameInput" required placeholder="e.g., Maya L. or M.L." class="w-full px-3 py-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-sm focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+      <div class="p-5 overflow-y-auto flex-1">
+        <!-- Single Student Form -->
+        <form id="singleStudentForm" onsubmit="handleSaveStudent(event)" class="space-y-3.5 text-xs">
+          <input type="hidden" id="editStudentIdInput" value="" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-stone-600 mb-1">Student Name / Initials *</label>
+              <input type="text" id="studentNameInput" required placeholder="e.g., Jordan T." class="w-full px-3 py-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+            </div>
+            <div>
+              <label class="block font-bold text-stone-600 mb-1">Grade / Class</label>
+              <input type="text" id="studentGradeInput" placeholder="e.g., Gr. 3" class="w-full px-3 py-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+            </div>
           </div>
+
           <div>
-            <label class="block text-xs font-semibold text-[#463f3a] mb-1">Grade / Room</label>
-            <input type="text" id="studentGradeInput" placeholder="e.g., Gr. 3" class="w-full px-3 py-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-sm focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+            <label class="block font-bold text-stone-600 mb-1">Active IEP Goals / Focus Areas</label>
+            <textarea id="studentIepInput" rows="2" placeholder="Key communication, self-regulation, or academic goals..." class="w-full p-2.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]"></textarea>
           </div>
-        </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-[#463f3a] mb-1">Active IEP Goals / Focus Areas</label>
-          <textarea id="studentIepInput" rows="2" placeholder="e.g., Use visual schedule to transition between tasks; initiate peer play 2x daily" class="w-full p-2.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]"></textarea>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-[#463f3a] mb-1">Key Classroom Accommodations</label>
-          <textarea id="studentAccommInput" rows="2" placeholder="e.g., Noise-canceling headphones, First/Then board, chunked instructions, sensory seat" class="w-full p-2.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-xs focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]"></textarea>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-[#9e5b52] mb-1">Known Triggers</label>
-            <textarea id="studentTriggersInput" rows="2" placeholder="e.g., Loud fire alarms, sudden schedule changes" class="w-full p-2.5 bg-[#fbf2ef]/60 border border-[#efd7d0] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#c47d73]"></textarea>
+            <label class="block font-bold text-stone-600 mb-1">Classroom Accommodations</label>
+            <textarea id="studentAccommInput" rows="2" placeholder="Visual schedule, noise-canceling headphones, movement breaks..." class="w-full p-2.5 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]"></textarea>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-[#53705a] mb-1">Calming Strategies</label>
-            <textarea id="studentStrategiesInput" rows="2" placeholder="e.g., Weighted lap pad, 3-minute timer, deep pressure" class="w-full p-2.5 bg-[#e9f0ea]/60 border border-[#d5e0d7] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#74937c]"></textarea>
-          </div>
-        </div>
 
-        <div class="pt-3 border-t border-[#efe8de] flex items-center justify-between">
-          <button type="button" id="deleteStudentBtn" onclick="confirmDeleteStudent()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-[#9e5b52] hover:bg-[#fbf2ef] cursor-pointer">
-            Remove Student
-          </button>
-          <div class="flex items-center gap-2 ml-auto">
-            <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-[#e3d9cc] text-xs font-semibold text-stone-600 hover:bg-[#f3ede4] cursor-pointer">Cancel</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] text-xs font-semibold shadow-xs cursor-pointer">Save Student</button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-[#9e5b52] mb-1">Known Triggers</label>
+              <textarea id="studentTriggersInput" rows="2" placeholder="Abrupt transitions, loud noises..." class="w-full p-2.5 bg-[#fbf2ef]/60 border border-[#efd7d0] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#c47d73]"></textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-[#4e6b55] mb-1">Calming Strategies</label>
+              <textarea id="studentStrategiesInput" rows="2" placeholder="Visual timer, weighted lap pad..." class="w-full p-2.5 bg-[#e9f0ea]/60 border border-[#d5e0d7] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#74937c]"></textarea>
+            </div>
           </div>
-        </div>
-      </form>
 
-      <!-- Bulk Paste Class List Form -->
-      <div id="bulkStudentForm" class="hidden p-5 overflow-y-auto space-y-4 text-sm">
-        <div class="p-3 rounded-xl bg-[#e9f0ea]/70 border border-[#d5e0d7] text-xs text-[#465e4c] leading-relaxed">
-          Paste your roster below—<strong>one student per line</strong>. You can optionally add a grade or room after a dash (e.g., <code class="font-mono bg-[#fffdf9] px-1 rounded">Liam T. - Gr. 2</code>). You can add IEP goals to individual students anytime later.
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-[#463f3a] mb-1">Student List (One per line)</label>
-          <textarea id="bulkStudentTextarea" rows="7" placeholder="Maya L. - Gr. 3&#10;Noah K. - Gr. 2&#10;Samira P. - Gr. 4&#10;Leo M." class="w-full p-3 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl text-sm focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c] leading-relaxed"></textarea>
-        </div>
-        <div class="pt-3 border-t border-[#efe8de] flex items-center justify-end gap-2">
-          <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-[#e3d9cc] text-xs font-semibold text-stone-600 hover:bg-[#f3ede4] cursor-pointer">Cancel</button>
-          <button type="button" onclick="handleBulkSaveStudents()" class="px-4 py-2 rounded-xl bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] text-xs font-semibold shadow-xs cursor-pointer">Add All Students</button>
+          <div class="pt-3 border-t border-[#efe8de] flex items-center justify-between gap-2">
+            <button type="button" id="deleteStudentBtn" onclick="confirmDeleteStudent()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-[#9e5b52] hover:bg-[#fbf2ef] cursor-pointer">
+              Remove Student
+            </button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-[#e3d9cc] font-semibold text-stone-600 hover:bg-[#f3ede4] cursor-pointer">Cancel</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] font-semibold cursor-pointer">Save Student</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Bulk Paste Class List Form -->
+        <div id="bulkStudentForm" class="hidden space-y-3 text-xs">
+          <p class="text-stone-600 leading-relaxed">
+            Paste your class list below (one student per line). You can optionally add a grade after a dash, like <span class="font-mono bg-[#f3ede4] px-1.5 py-0.5 rounded">Maya L. - Gr. 3</span>.
+          </p>
+          <textarea id="bulkStudentTextarea" rows="7" placeholder="Maya L. - Gr. 3&#10;Noah K. - Gr. 2&#10;Samira P. - Gr. 4&#10;Liam R." class="w-full p-3 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c] font-medium"></textarea>
+          <div class="pt-2 border-t border-[#efe8de] flex items-center justify-end gap-2">
+            <button type="button" onclick="closeStudentModal()" class="px-4 py-2 rounded-xl border border-[#e3d9cc] font-semibold text-stone-600 hover:bg-[#f3ede4] cursor-pointer">Cancel</button>
+            <button type="button" onclick="handleBulkSaveStudents()" class="px-5 py-2 rounded-xl bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] font-semibold cursor-pointer">Add All Students</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 2: SYNC, LOCK & SETTINGS                                        -->
+  <!-- MODAL 2: CLOUD SYNC, PRIVACY LOCK, TAGS & BACKUP SETTINGS             -->
   <!-- ===================================================================== -->
   <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3d3834]/45 backdrop-blur-xs p-4">
-    <div class="bg-[#fffdf9] rounded-2xl border border-[#e8e0d5] shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-[#fffdf9] rounded-2xl border border-[#e8e0d5] shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-[#efe8de] flex items-center justify-between">
-        <h3 class="font-display font-bold text-base text-[#3d3834]">Cloud Sync, Privacy Lock & Settings</h3>
+        <div>
+          <h3 class="font-display font-bold text-base text-[#3d3834]">Cloud Sync, Lock & Classroom Settings</h3>
+          <p class="text-[11px] text-stone-500">Sync between iPad & laptop, configure Privacy PIN, and manage tags</p>
+        </div>
         <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-stone-400 hover:bg-[#f3ede4]">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="p-5 overflow-y-auto space-y-5 text-xs">
 
-        <!-- OPTION A: INSTANT QR CODE / MAGIC SYNC LINK (ZERO SETUP) -->
-        <div class="p-4 rounded-xl bg-[#fbf5e8]/90 border border-[#e8d5b0] space-y-3">
+      <div class="p-5 overflow-y-auto space-y-5 text-xs">
+        <!-- SECTION A: INSTANT QR CODE & MAGIC LINK TRANSFER -->
+        <div class="p-4 rounded-2xl bg-[#fbf5e8]/75 border border-[#e8d5b0] space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <i data-lucide="qr-code" class="w-4 h-4 text-[#85622c]"></i>
-              <h4 class="font-bold text-[#3d3834] text-sm">Instant QR Code & Magic Sync Link</h4>
+              <h4 class="font-display font-bold text-sm text-[#3d3834]">Instant QR Code & Magic Sync Link (Zero Setup)</h4>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fffdf9] text-[#85622c] border border-[#e8d5b0]">Zero Setup</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fffdf9] text-[#85622c] border border-[#e3c896]">No Server Needed</span>
           </div>
           <p class="text-stone-600 leading-relaxed">
-            Transfer & merge your classroom notes between your iPad and laptop with zero accounts—just scan the QR code with your iPad camera or AirDrop/message the Magic Link.
+            Transfer and merge your roster & notes directly between your iPad and laptop using a scannable QR code or AirDrop/Messages link.
           </p>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="generateMagicSyncTransfer()" class="flex-1 py-2.5 px-3 bg-[#85622c] hover:bg-[#6e5022] text-[#fffdf9] rounded-xl font-semibold shadow-xs transition cursor-pointer flex items-center justify-center gap-1.5">
+            <button type="button" onclick="generateMagicSyncTransfer()" class="px-3.5 py-2 rounded-xl bg-[#85622c] hover:bg-[#6e5022] text-[#fffdf9] font-semibold flex items-center gap-1.5 cursor-pointer">
               <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
               <span>Generate QR & Sync Link</span>
             </button>
+            <button type="button" onclick="copyMagicSyncLink()" class="px-3.5 py-2 rounded-xl bg-[#fffdf9] hover:bg-[#f3ede4] border border-[#e3c896] text-[#463f3a] font-semibold flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i>
+              <span>Copy Magic Sync Link</span>
+            </button>
           </div>
 
-          <!-- QR Code & Copy Link Output Drawer -->
-          <div id="magicSyncOutputBox" class="hidden pt-2 border-t border-[#e8d5b0] space-y-3">
-            <div class="flex flex-col sm:flex-row items-center gap-4 bg-[#fffdf9] p-3.5 rounded-xl border border-[#e8d5b0]">
-              <div id="magicQrContainer" class="p-2 bg-white rounded-xl border border-stone-200 shrink-0 flex items-center justify-center"></div>
-              <div class="space-y-2 text-center sm:text-left min-w-0 flex-1">
-                <div class="font-bold text-[#3d3834] text-xs">Scan with iPad Camera or Copy Link</div>
-                <p class="text-[11px] text-stone-500 leading-relaxed">
-                  Opening this link on your other device will automatically merge all new students and observations without overwriting existing ones.
-                </p>
-                <button type="button" onclick="copyMagicSyncLink()" class="px-3 py-1.5 bg-[#f3ede4] hover:bg-[#e8e0d5] text-[#463f3a] rounded-lg font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
-                  <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                  <span>Copy Magic Sync Link</span>
-                </button>
-              </div>
+          <div id="magicSyncOutputBox" class="hidden pt-2 flex flex-col sm:flex-row items-center gap-4 bg-[#fffdf9] p-3.5 rounded-xl border border-[#e8d5b0]">
+            <div id="magicQrContainer" class="p-2 bg-white rounded-xl border border-stone-200 shrink-0"></div>
+            <div class="space-y-2 text-center sm:text-left">
+              <p class="font-bold text-[#3d3834]">Scan with iPad Camera</p>
+              <p class="text-stone-500 leading-relaxed">Point your iPad camera at this code to open your logbook and automatically merge any new students or notes.</p>
+              <button type="button" onclick="copyMagicSyncCodeText()" class="px-3 py-1.5 rounded-lg bg-[#faf7f2] hover:bg-[#f3ede4] border border-[#e3d9cc] text-[11px] font-semibold text-[#463f3a] cursor-pointer">
+                Copy Sync Text Instead
+              </button>
             </div>
+          </div>
+
+          <div class="pt-2 border-t border-[#e8d5b0]/70 flex items-center gap-2">
+            <input type="text" id="pasteMagicSyncInput" placeholder="Or paste Magic Sync Link / Sync Text from another device here..." class="flex-1 px-3 py-2 bg-[#fffdf9] border border-[#e3c896] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#c9a25e]" />
+            <button type="button" onclick="importPastedMagicSync()" class="px-3.5 py-2 rounded-xl bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] font-semibold cursor-pointer shrink-0">
+              Merge Now
+            </button>
           </div>
         </div>
 
-        <!-- OPTION B: AUTOMATIC REAL-TIME CLOUD SYNC (OWN FIREBASE URL) -->
-        <div class="p-4 rounded-xl bg-[#e9f0ea]/75 border border-[#c8d9cb] space-y-3">
+        <!-- SECTION B: REALTIME FIREBASE CLOUD SYNC -->
+        <div class="p-4 rounded-2xl bg-[#e9f0ea]/65 border border-[#d5e0d7] space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <i data-lucide="refresh-cw" class="w-4 h-4 text-[#4a6350]"></i>
-              <h4 class="font-bold text-[#3d3834] text-sm">Automatic Real-Time Cloud Sync</h4>
+              <i data-lucide="cloud" class="w-4 h-4 text-[#5c7863]"></i>
+              <h4 class="font-display font-bold text-sm text-[#3d3834]">Automatic Real-Time Cloud Sync (Optional)</h4>
             </div>
             <span id="modalSyncStateBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#fffdf9] text-stone-500 border border-[#d5e0d7]">Not Linked</span>
           </div>
-          <p class="text-stone-600 leading-relaxed">
-            Want automatic live sync without scanning? Paste your free <strong>Firebase Realtime Database URL</strong> and a shared <strong>Classroom Sync Code</strong> on both devices.
-          </p>
 
-          <!-- Step 1: Custom Firebase Realtime Database URL -->
-          <div class="space-y-1">
-            <label class="block text-[11px] font-semibold text-[#463f3a]">Firebase Realtime Database URL</label>
+          <div class="space-y-1.5">
+            <label class="block font-bold text-stone-600">Firebase Realtime Database URL</label>
             <div class="flex gap-2">
-              <input type="url" id="customFirebaseUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" class="flex-1 px-3 py-2 bg-[#fffdf9] border border-[#c8d9cb] rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
-              <button type="button" onclick="saveCustomFirebaseUrl()" class="px-3 py-2 bg-[#fffdf9] hover:bg-[#f3ede4] border border-[#c8d9cb] text-[#3d3834] rounded-xl font-semibold transition cursor-pointer shrink-0">
+              <input type="url" id="customFirebaseUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" class="flex-1 px-3 py-2 bg-[#fffdf9] border border-[#c8d9cb] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+              <button type="button" onclick="saveCustomFirebaseUrl()" class="px-3.5 py-2 rounded-xl bg-[#fffdf9] hover:bg-[#f3ede4] border border-[#c8d9cb] font-semibold text-[#463f3a] cursor-pointer">
                 Save URL
               </button>
             </div>
           </div>
 
-          <!-- State A: Not Linked Yet -->
+          <!-- Unlinked State -->
           <div id="syncUnlinkedPanel" class="space-y-3 pt-1">
-            <button type="button" onclick="createNewSyncCode()" class="w-full py-2.5 px-3 bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] rounded-xl font-semibold shadow-xs transition cursor-pointer flex items-center justify-center gap-2">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>Create New Sync Code for This Class</span>
-            </button>
-            <div class="relative flex items-center py-0.5">
-              <div class="flex-grow border-t border-[#d5e0d7]"></div>
-              <span class="shrink mx-2 text-[10px] font-semibold uppercase tracking-wider text-stone-400">Or Link Existing Device</span>
-              <div class="flex-grow border-t border-[#d5e0d7]"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="createNewSyncCode()" class="px-4 py-2 rounded-xl bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] font-semibold cursor-pointer">
+                Create New Sync Code for This Class
+              </button>
             </div>
-            <div class="flex gap-2">
-              <input type="text" id="joinSyncCodeInput" placeholder="Enter code (e.g. SAGE-4K8P-9M2R)" class="flex-1 px-3 py-2 bg-[#fffdf9] border border-[#c8d9cb] rounded-xl font-mono text-xs uppercase focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
-              <button type="button" onclick="joinExistingSyncCode()" class="px-4 py-2 bg-[#4d4641] hover:bg-[#3d3834] text-[#fffdf9] rounded-xl font-semibold transition cursor-pointer">
+            <div class="flex items-center gap-2">
+              <input type="text" id="joinSyncCodeInput" placeholder="Or enter existing Sync Code (e.g., SAGE-4K8P-9M2R)" class="flex-1 px-3 py-2 bg-[#fffdf9] border border-[#c8d9cb] rounded-xl uppercase font-mono focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+              <button type="button" onclick="joinExistingSyncCode()" class="px-4 py-2 rounded-xl bg-[#4d4641] hover:bg-[#3d3834] text-[#fffdf9] font-semibold cursor-pointer">
                 Link Device
               </button>
             </div>
           </div>
 
-          <!-- State B: Linked & Active -->
-          <div id="syncLinkedPanel" class="hidden space-y-2.5 pt-1">
-            <div class="p-3 bg-[#fffdf9] rounded-xl border border-[#c8d9cb] flex items-center justify-between gap-2">
-              <div>
-                <span class="block text-[10px] font-bold uppercase tracking-wider text-stone-400">Your Classroom Sync Code</span>
-                <span id="activeSyncCodeDisplay" class="font-mono text-sm font-bold text-[#3d3834] tracking-wider">----</span>
+          <!-- Linked State -->
+          <div id="syncLinkedPanel" class="hidden p-3 rounded-xl bg-[#fffdf9] border border-[#c8d9cb] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">Active Classroom Sync Code</div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span id="activeSyncCodeDisplay" class="font-mono font-bold text-sm text-[#3d3834]">----</span>
+                <button type="button" onclick="copySyncCode()" class="text-[11px] font-semibold text-[#5c7863] hover:underline cursor-pointer">Copy</button>
               </div>
-              <button type="button" onclick="copySyncCode()" class="px-3 py-1.5 bg-[#f3ede4] hover:bg-[#e8e0d5] text-[#463f3a] rounded-lg font-semibold flex items-center gap-1.5 transition cursor-pointer">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>Copy</span>
-              </button>
+              <div id="lastSyncedTimeLabel" class="text-[11px] text-stone-400 mt-0.5">Connected</div>
             </div>
-            <div class="flex items-center justify-between text-[11px] text-stone-500">
-              <span id="lastSyncedTimeLabel">Synced just now</span>
-              <div class="flex items-center gap-3">
-                <button type="button" onclick="forceManualSync()" class="font-semibold text-[#5c7863] hover:underline cursor-pointer">Sync Now</button>
-                <button type="button" onclick="unlinkSyncCode()" class="font-semibold text-[#9e5b52] hover:underline cursor-pointer">Unlink</button>
-              </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="forceManualSync()" class="px-3 py-1.5 rounded-xl bg-[#e9f0ea] text-[#4e6b55] font-semibold cursor-pointer">Sync Now</button>
+              <button type="button" onclick="unlinkSyncCode()" class="px-3 py-1.5 rounded-xl bg-[#fbf2ef] text-[#9e5b52] font-semibold cursor-pointer">Unlink</button>
             </div>
           </div>
         </div>
 
-        <!-- Privacy Lock & PIN Security -->
-        <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e8e0d5] space-y-3">
+        <!-- SECTION C: IPAD PRIVACY LOCK & PIN -->
+        <div class="p-4 rounded-2xl bg-[#faf7f2] border border-[#e8e0d5] space-y-3">
           <div class="flex items-center gap-2">
-            <i data-lucide="shield-check" class="w-4 h-4 text-[#5c7863]"></i>
-            <h4 class="font-bold text-[#3d3834] text-sm">Classroom Screen Lock & PIN</h4>
+            <i data-lucide="shield-check" class="w-4 h-4 text-[#74937c]"></i>
+            <h4 class="font-display font-bold text-sm text-[#3d3834]">iPad Privacy Lock & Classroom PIN</h4>
           </div>
-          <p class="text-stone-600 leading-relaxed">
-            Protect student privacy when leaving this open on your iPad or desk. Press <strong>Lock</strong> anytime, or set an automatic timer below.
-          </p>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold text-[#463f3a] mb-1">Change 4-Digit PIN</label>
-              <div class="flex gap-1.5">
-                <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="4 digits" class="w-full px-3 py-1.5 bg-[#fffdf9] border border-[#e3d9cc] rounded-xl font-mono text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
-                <button type="button" onclick="updateLockPin()" class="px-3 py-1.5 bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] rounded-xl font-semibold shrink-0 cursor-pointer">Save</button>
+              <label class="block font-bold text-stone-600 mb-1">Change 4-Digit PIN</label>
+              <div class="flex gap-2">
+                <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="New 4-digit PIN" class="w-full px-3 py-2 bg-[#fffdf9] border border-[#e3d9cc] rounded-xl font-mono focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+                <button type="button" onclick="updateLockPin()" class="px-3.5 py-2 rounded-xl bg-[#4d4641] text-[#fffdf9] font-semibold cursor-pointer">Set</button>
               </div>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-[#463f3a] mb-1">Auto-Lock After Inactivity</label>
-              <select id="autoLockTimeoutSelect" onchange="updateLockSettings()" class="w-full px-3 py-1.5 bg-[#fffdf9] border border-[#e3d9cc] rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#74937c]">
-                <option value="0">Off (Manual Lock Only)</option>
-                <option value="1">1 Minute</option>
-                <option value="2">2 Minutes</option>
-                <option value="5">5 Minutes</option>
-                <option value="10">10 Minutes</option>
-                <option value="15">15 Minutes</option>
+              <label class="block font-bold text-stone-600 mb-1">Auto-Lock When Idle</label>
+              <select id="autoLockTimeoutSelect" onchange="updateLockSettings()" class="w-full px-3 py-2 bg-[#fffdf9] border border-[#e3d9cc] rounded-xl font-medium text-[#463f3a]">
+                <option value="0">Manual Lock Only</option>
+                <option value="2">After 2 Minutes Idle</option>
+                <option value="5">After 5 Minutes Idle</option>
+                <option value="10">After 10 Minutes Idle</option>
               </select>
             </div>
           </div>
 
-          <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
-            <input type="checkbox" id="lockOnHideCheckbox" onchange="updateLockSettings()" class="w-4 h-4 rounded border-[#e3d9cc] accent-[#74937c]" />
-            <span class="text-[#463f3a] font-medium">Auto-lock immediately when switching apps or browser tabs</span>
+          <label class="flex items-center gap-2 cursor-pointer pt-1">
+            <input type="checkbox" id="lockOnHideCheckbox" onchange="updateLockSettings()" class="w-4 h-4 rounded accent-[#74937c]" />
+            <span class="text-stone-600 font-medium">Automatically lock screen if browser tab or iPad app is minimized</span>
           </label>
         </div>
 
-        <!-- Manage Custom Tags -->
-        <div class="space-y-2">
-          <h4 class="font-bold text-[#3d3834] text-sm">Manage Category Tags</h4>
-          <div id="settingsTagsList" class="flex flex-wrap gap-1.5">
-            <!-- Populated dynamically -->
+        <!-- SECTION D: MANAGE TAGS & ONE-TAP STEMS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <h4 class="font-bold text-stone-600 uppercase tracking-wider text-[11px]">Manage Domain Tags</h4>
+            <div id="settingsTagsList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="space-y-2">
+            <h4 class="font-bold text-stone-600 uppercase tracking-wider text-[11px]">Manage One-Tap Stems</h4>
+            <div id="settingsStemsList" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
-        <!-- Manage One-Tap Phrase Stems -->
-        <div class="space-y-2 pt-2 border-t border-[#efe8de]">
-          <h4 class="font-bold text-[#3d3834] text-sm">Manage One-Tap Stems</h4>
-          <div id="settingsStemsList" class="flex flex-wrap gap-1.5">
-            <!-- Populated dynamically -->
-          </div>
-        </div>
-
-        <!-- Local JSON Backup / Restore -->
-        <div class="p-4 rounded-xl bg-[#faf7f2] border border-[#e8e0d5] space-y-2.5">
-          <h4 class="font-bold text-[#3d3834] text-sm">Offline File Backup (.json)</h4>
-          <p class="text-stone-500">Download a portable backup file anytime for your personal records.</p>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" onclick="exportJSONBackup()" class="px-3.5 py-2 rounded-xl bg-[#fffdf9] border border-[#e3d9cc] hover:bg-[#f3ede4] text-[#463f3a] font-semibold flex items-center gap-1.5 cursor-pointer">
-              <i data-lucide="download" class="w-3.5 h-3.5 text-[#74937c]"></i>
-              <span>Download Backup (.json)</span>
+        <!-- SECTION E: JSON BACKUP & RESET -->
+        <div class="pt-3 border-t border-[#efe8de] flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportJSONBackup()" class="px-3.5 py-2 rounded-xl bg-[#faf7f2] hover:bg-[#f3ede4] border border-[#e3d9cc] font-semibold text-[#463f3a] cursor-pointer">
+              Download Backup (.json)
             </button>
-            <label class="px-3.5 py-2 rounded-xl bg-[#fffdf9] border border-[#e3d9cc] hover:bg-[#f3ede4] text-[#463f3a] font-semibold flex items-center gap-1.5 cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5 text-stone-500"></i>
-              <span>Restore from Backup</span>
+            <label class="px-3.5 py-2 rounded-xl bg-[#faf7f2] hover:bg-[#f3ede4] border border-[#e3d9cc] font-semibold text-[#463f3a] cursor-pointer">
+              <span>Restore Backup (.json)</span>
               <input type="file" accept=".json" onchange="importJSONBackup(event)" class="hidden" />
             </label>
           </div>
-        </div>
-
-        <!-- Reset Sample Data / Start Fresh -->
-        <div class="pt-2 border-t border-[#efe8de] flex items-center justify-between">
-          <div>
-            <span class="font-bold text-[#3d3834] block">Start Fresh Classroom</span>
-            <span class="text-stone-500">Clear demo students and notes to enter your own class.</span>
-          </div>
-          <button type="button" onclick="clearAllClassroomData()" class="px-3 py-2 rounded-xl bg-[#fbf2ef] text-[#9e5b52] hover:bg-[#f6e3dd] font-semibold cursor-pointer">
+          <button type="button" onclick="clearAllClassroomData()" class="px-3.5 py-2 rounded-xl bg-[#fbf2ef] hover:bg-[#f5e1db] text-[#9e5b52] font-semibold cursor-pointer">
             Clear All Data
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CUSTOMIZE ONE-TAP ABC BIP TAGS (PER STUDENT OR DEFAULT)      -->
+  <!-- ===================================================================== -->
+  <div id="abcBipModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#3d3834]/45 backdrop-blur-xs p-4">
+    <div class="bg-[#fffdf9] rounded-2xl border border-[#e8e0d5] shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#efe8de] flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-base text-[#3d3834]">Customize One-Tap ABC Tags</h3>
+          <p class="text-[11px] text-stone-500">Tailor quick-tap Antecedent, Behavior & Consequence tiles</p>
+        </div>
+        <button type="button" onclick="closeAbcBipCustomizerModal()" class="p-1.5 rounded-lg text-stone-400 hover:bg-[#f3ede4]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="flex items-center justify-between gap-2 bg-[#faf7f2] p-3 rounded-xl border border-[#e8e0d5]">
+          <label class="font-bold text-[#3d3834]">Editing BIP Tiles For:</label>
+          <select id="abcBipStudentSelect" onchange="onAbcBipTargetChange(this.value)" class="bg-[#fffdf9] border border-[#e3d9cc] rounded-xl px-3 py-1.5 font-semibold text-[#3d3834]"></select>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 bg-[#f3ede4] p-1 rounded-xl">
+          <button type="button" onclick="switchAbcBipCategory('A')" id="abcBipCatBtn-A" class="py-2 rounded-lg font-bold bg-[#d97d6a] text-white cursor-pointer">A · Antecedent</button>
+          <button type="button" onclick="switchAbcBipCategory('B')" id="abcBipCatBtn-B" class="py-2 rounded-lg font-semibold text-stone-600 cursor-pointer">B · Behavior</button>
+          <button type="button" onclick="switchAbcBipCategory('C')" id="abcBipCatBtn-C" class="py-2 rounded-lg font-semibold text-stone-600 cursor-pointer">C · Consequence</button>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="newAbcBipTagInput" type="text" placeholder="Add new quick-tap tag..." onkeydown="if(event.key==='Enter'){event.preventDefault();addAbcBipTag();}" class="flex-1 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl px-3 py-2 focus:bg-[#fffdf9] focus:outline-none focus:ring-2 focus:ring-[#74937c]" />
+          <button type="button" onclick="addAbcBipTag()" class="px-4 py-2 rounded-xl bg-[#74937c] hover:bg-[#62806a] text-[#fffdf9] font-semibold cursor-pointer">Add</button>
+        </div>
+
+        <div id="abcBipItemsList" class="space-y-1.5"></div>
+
+        <div class="pt-3 border-t border-[#efe8de] flex items-center justify-between">
+          <button type="button" onclick="resetAbcBipToDefault()" class="font-semibold text-[#9e5b52] hover:underline cursor-pointer">Reset to Default ABC Tiles</button>
+          <button type="button" onclick="closeAbcBipCustomizerModal()" class="px-4 py-2 rounded-xl bg-[#4d4641] text-[#fffdf9] font-semibold cursor-pointer">Done</button>
         </div>
       </div>
     </div>
@@ -1037,6 +1097,39 @@
       'Used AAC / visual board to communicate need.'
     ];
 
+    const DEFAULT_ABC_BIP = {
+      A: [
+        'Demand / Task',
+        'Transition',
+        'Peer Interaction',
+        'Tangible Denied',
+        'No Attention',
+        'Sensory / Loud',
+        'Correction Given',
+        'Unstructured Time'
+      ],
+      B: [
+        'Refusal',
+        'Vocal Outburst',
+        'Physical Aggression',
+        'Property Destruction',
+        'Elopement',
+        'Self-Injury',
+        'Crying / Distress',
+        'Off-Task / Drop'
+      ],
+      C: [
+        'Redirection',
+        'Break Given',
+        'Attention Given',
+        'Physical Proximity',
+        'Resource Provided',
+        'Planned Ignoring',
+        'Demand Removed',
+        'Peer Removed'
+      ]
+    };
+
     const AVATAR_COLORS = [
       'bg-[#e9f0ea] text-[#4e6b55]',
       'bg-[#fbf2ef] text-[#9e5b52]',
@@ -1051,6 +1144,7 @@
       notes: [],
       tags: [...DEFAULT_TAGS],
       stems: [...DEFAULT_STEMS],
+      abcBipByStudent: {},
       selectedStudentId: 'ALL',
       composer: {
         mode: 'anecdotal',
@@ -1058,7 +1152,12 @@
         selectedTags: [],
         promptLevel: 'Independent',
         contactType: 'Parent Phone Call',
+        abcIntensity: 'Mild / Low',
         flagged: false
+      },
+      abcCustomizer: {
+        targetId: 'DEFAULT',
+        category: 'A'
       },
       filters: {
         search: '',
@@ -1130,6 +1229,7 @@
           state.notes = Array.isArray(parsed.notes) ? parsed.notes : [];
           state.tags = Array.isArray(parsed.tags) && parsed.tags.length > 0 ? parsed.tags : [...DEFAULT_TAGS];
           state.stems = Array.isArray(parsed.stems) && parsed.stems.length > 0 ? parsed.stems : [...DEFAULT_STEMS];
+          state.abcBipByStudent = parsed.abcBipByStudent && typeof parsed.abcBipByStudent === 'object' ? parsed.abcBipByStudent : {};
         } else {
           seedSampleData();
         }
@@ -1145,7 +1245,8 @@
           students: state.students,
           notes: state.notes,
           tags: state.tags,
-          stems: state.stems
+          stems: state.stems,
+          abcBipByStudent: state.abcBipByStudent
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         if (!skipCloudPush && activeSyncCode) {
@@ -1250,39 +1351,82 @@
     // 3. CLOUD SYNC & MAGIC QR TRANSFER LOGIC (IPAD <-> LAPTOP)
     // =========================================================================
     let latestMagicSyncUrl = '';
+    let latestMagicSyncToken = '';
+
+    function buildCompactSyncPayload() {
+      // Strip empty optional strings so the QR code has far fewer dots and scans easily
+      const minStudents = state.students.map(s => {
+        const obj = { id: s.id, name: s.name, colorIndex: s.colorIndex || 0 };
+        if (s.grade) obj.grade = s.grade;
+        if (s.iepGoals) obj.iepGoals = s.iepGoals;
+        if (s.accommodations) obj.accommodations = s.accommodations;
+        if (s.triggers) obj.triggers = s.triggers;
+        if (s.strategies) obj.strategies = s.strategies;
+        return obj;
+      });
+      const minNotes = state.notes.map(n => {
+        const obj = {
+          id: n.id,
+          studentIds: n.studentIds,
+          date: n.date,
+          time: n.time,
+          type: n.type,
+          createdAt: n.createdAt || Date.now()
+        };
+        if (n.setting) obj.setting = n.setting;
+        if (n.text) obj.text = n.text;
+        if (n.antecedent) obj.antecedent = n.antecedent;
+        if (n.behavior) obj.behavior = n.behavior;
+        if (n.consequence) obj.consequence = n.consequence;
+        if (n.intensity) obj.intensity = n.intensity;
+        if (n.duration) obj.duration = n.duration;
+        if (n.promptLevel) obj.promptLevel = n.promptLevel;
+        if (n.skillScore) obj.skillScore = n.skillScore;
+        if (n.skillNote) obj.skillNote = n.skillNote;
+        if (n.contactType) obj.contactType = n.contactType;
+        if (n.contactNote) obj.contactNote = n.contactNote;
+        if (n.tags && n.tags.length) obj.tags = n.tags;
+        if (n.flagged) obj.flagged = true;
+        if (n.followUpAction) obj.followUpAction = n.followUpAction;
+        if (n.followUpResolved) obj.followUpResolved = true;
+        return obj;
+      });
+      return {
+        v: 1,
+        s: minStudents,
+        n: minNotes,
+        t: state.tags,
+        m: state.stems,
+        b: state.abcBipByStudent
+      };
+    }
 
     function generateMagicSyncTransfer() {
       if (typeof window.LZString === 'undefined') {
         showToast('Compression helper still loading — try again in a second.');
         return;
       }
-      const compactPayload = {
-        v: 1,
-        s: state.students,
-        n: state.notes,
-        t: state.tags,
-        m: state.stems
-      };
-      const compressed = window.LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
+      const compactPayload = buildCompactSyncPayload();
+      latestMagicSyncToken = window.LZString.compressToEncodedURIComponent(JSON.stringify(compactPayload));
       const baseUrl = window.location.href.split('#')[0];
-      latestMagicSyncUrl = `${baseUrl}#sspsync=${compressed}`;
+      latestMagicSyncUrl = `${baseUrl}#sspsync=${latestMagicSyncToken}`;
 
       const outputBox = document.getElementById('magicSyncOutputBox');
       const qrContainer = document.getElementById('magicQrContainer');
       outputBox.classList.remove('hidden');
       qrContainer.innerHTML = '';
 
-      if (typeof window.QRCode !== 'undefined' && latestMagicSyncUrl.length < 2800) {
+      if (typeof window.QRCode !== 'undefined' && latestMagicSyncUrl.length < 2200) {
         new window.QRCode(qrContainer, {
           text: latestMagicSyncUrl,
-          width: 148,
-          height: 148,
-          colorDark: '#3d3834',
+          width: 240,
+          height: 240,
+          colorDark: '#000000',
           colorLight: '#ffffff',
           correctLevel: window.QRCode.CorrectLevel.L
         });
       } else {
-        qrContainer.innerHTML = `<div class="w-36 h-36 flex flex-col items-center justify-center text-center p-2 text-[11px] text-stone-500"><span>Logbook is large for a single QR code — use <strong>Copy Magic Sync Link</strong> to AirDrop or message it!</span></div>`;
+        qrContainer.innerHTML = `<div class="w-52 h-40 flex flex-col items-center justify-center text-center p-3 text-xs text-stone-600"><span>Your logbook has too many notes for a single QR image — tap <strong>Copy Magic Sync Link</strong> below and AirDrop or message it to your iPad!</span></div>`;
       }
       refreshIcons();
     }
@@ -1291,26 +1435,55 @@
       if (!latestMagicSyncUrl) {
         generateMagicSyncTransfer();
       }
-      const tempInput = document.createElement('input');
-      tempInput.value = latestMagicSyncUrl;
+      copyTextFallback(latestMagicSyncUrl, 'Magic Sync Link copied! Send via AirDrop, Messages, or Email.');
+    }
+
+    function copyMagicSyncCodeText() {
+      if (!latestMagicSyncToken) {
+        generateMagicSyncTransfer();
+      }
+      copyTextFallback(latestMagicSyncToken, 'Sync Text copied! Paste it into the box on your other device.');
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
       document.body.appendChild(tempInput);
+      tempInput.focus();
       tempInput.select();
       try {
         document.execCommand('copy');
-        showToast('Magic Sync Link copied! Paste in AirDrop, Messages, or Email.');
+        showToast(successMsg);
       } catch (e) {
-        showToast('Could not auto-copy link.');
+        showToast('Could not auto-copy text.');
       }
       document.body.removeChild(tempInput);
     }
 
-    function checkAndImportMagicSyncHash() {
-      try {
-        const hash = window.location.hash || '';
-        if (!hash.startsWith('#sspsync=')) return null;
-        if (typeof window.LZString === 'undefined') return null;
+    function importPastedMagicSync() {
+      const input = document.getElementById('pasteMagicSyncInput');
+      const raw = (input?.value || '').trim();
+      if (!raw) {
+        showToast('Please paste a Magic Sync Link or Sync Text first.');
+        return;
+      }
+      const token = raw.includes('#sspsync=') ? raw.split('#sspsync=')[1].trim() : raw;
+      const result = mergeEncodedMagicSyncToken(token);
+      if (result) {
+        input.value = '';
+        closeSettingsModal();
+        renderAll();
+        showToast(`Merged ${result.addedStudents} new student(s) and ${result.addedNotes} note(s)!`);
+      } else {
+        showToast('Could not read that Sync Link/Text — make sure the full text was copied.');
+      }
+    }
 
-        const encoded = hash.slice('#sspsync='.length);
+    function mergeEncodedMagicSyncToken(encoded) {
+      try {
+        if (!encoded || typeof window.LZString === 'undefined') return null;
         const decompressed = window.LZString.decompressFromEncodedURIComponent(encoded);
         if (!decompressed) return null;
 
@@ -1319,10 +1492,8 @@
         const incomingNotes = Array.isArray(parsed.n) ? parsed.n : [];
         const incomingTags = Array.isArray(parsed.t) ? parsed.t : [];
         const incomingStems = Array.isArray(parsed.m) ? parsed.m : [];
-
-        // Merge students by ID or case-insensitive name without overwriting local data
+        const incomingBips = parsed.b && typeof parsed.b === 'object' ? parsed.b : {};
         const existingStudentIds = new Set(state.students.map(s => s.id));
-        const existingStudentNames = new Set(state.students.map(s => s.name.trim().toLowerCase()));
         const idRemap = {};
         let addedStudents = 0;
 
@@ -1333,15 +1504,20 @@
           } else if (matchByName) {
             idRemap[stu.id] = matchByName.id;
           } else {
-            state.students.push(stu);
+            state.students.push({
+              iepGoals: '',
+              accommodations: '',
+              triggers: '',
+              strategies: '',
+              grade: '',
+              ...stu
+            });
             existingStudentIds.add(stu.id);
-            existingStudentNames.add((stu.name || '').trim().toLowerCase());
             idRemap[stu.id] = stu.id;
             addedStudents++;
           }
         });
 
-        // Merge notes by unique ID
         const existingNoteIds = new Set(state.notes.map(n => n.id));
         let addedNotes = 0;
         incomingNotes.forEach(note => {
@@ -1362,11 +1538,31 @@
         incomingStems.forEach(stem => {
           if (!state.stems.includes(stem)) state.stems.push(stem);
         });
+        Object.entries(incomingBips).forEach(([k, v]) => {
+          const targetKey = k === 'DEFAULT' ? 'DEFAULT' : (idRemap[k] || k);
+          if (!state.abcBipByStudent[targetKey]) {
+            state.abcBipByStudent[targetKey] = v;
+          }
+        });
 
         saveToStorage();
-        // Clean hash from address bar so refreshing doesn't re-trigger
-        history.replaceState(null, '', window.location.pathname + window.location.search);
         return { addedStudents, addedNotes };
+      } catch (err) {
+        console.warn('Magic sync token parse failed:', err);
+        return null;
+      }
+    }
+
+    function checkAndImportMagicSyncHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith('#sspsync=')) return null;
+        const encoded = hash.slice('#sspsync='.length);
+        const res = mergeEncodedMagicSyncToken(encoded);
+        if (res) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        return res;
       } catch (err) {
         console.warn('Magic sync hash parse skipped:', err);
         return null;
@@ -1439,7 +1635,8 @@
         students: state.students,
         notes: state.notes,
         tags: state.tags,
-        stems: state.stems
+        stems: state.stems,
+        abcBipByStudent: state.abcBipByStudent
       };
       const pushed = await window.SSPCloudBridge.pushData(activeSyncCode, payload);
       if (pushed) {
@@ -1501,6 +1698,9 @@
       state.notes = Array.isArray(payload.notes) ? payload.notes : [];
       state.tags = Array.isArray(payload.tags) && payload.tags.length > 0 ? payload.tags : [...DEFAULT_TAGS];
       state.stems = Array.isArray(payload.stems) && payload.stems.length > 0 ? payload.stems : [...DEFAULT_STEMS];
+      if (payload.abcBipByStudent && typeof payload.abcBipByStudent === 'object') {
+        state.abcBipByStudent = payload.abcBipByStudent;
+      }
 
       if (state.selectedStudentId !== 'ALL' && !state.students.some(s => s.id === state.selectedStudentId)) {
         state.selectedStudentId = 'ALL';
@@ -1518,7 +1718,8 @@
           students: state.students,
           notes: state.notes,
           tags: state.tags,
-          stems: state.stems
+          stems: state.stems,
+          abcBipByStudent: state.abcBipByStudent
         };
         const ok = await window.SSPCloudBridge.pushData(activeSyncCode, payload);
         if (ok) {
@@ -1534,7 +1735,8 @@
         students: state.students,
         notes: state.notes,
         tags: state.tags,
-        stems: state.stems
+        stems: state.stems,
+        abcBipByStudent: state.abcBipByStudent
       };
       const ok = await window.SSPCloudBridge.pushData(activeSyncCode, payload);
       if (ok) {
@@ -1630,6 +1832,7 @@
       renderStudentProfileDrawer();
       renderComposerStudentChips();
       renderQuickStems();
+      renderAbcQuickGrids();
       renderCategoryTagChips();
       renderFilterTagOptions();
       renderPatternSnapshot();
@@ -1845,12 +2048,293 @@
         state.composer.studentIds.push(studentId);
       }
       renderComposerStudentChips();
+      renderAbcQuickGrids();
       refreshIcons();
     }
 
     function clearComposerStudents() {
       state.composer.studentIds = [];
       renderComposerStudentChips();
+      renderAbcQuickGrids();
+    }
+
+    // One-Tap ABC Behavior Grids & BIP Customizer
+    function getActiveAbcBipKey() {
+      if (state.composer.studentIds.length === 1) {
+        const stuId = state.composer.studentIds[0];
+        if (state.abcBipByStudent[stuId]) return stuId;
+      }
+      return 'DEFAULT';
+    }
+
+    function getAbcBipTiles(targetId) {
+      if (state.abcBipByStudent[targetId]) {
+        return state.abcBipByStudent[targetId];
+      }
+      if (state.abcBipByStudent['DEFAULT']) {
+        return state.abcBipByStudent['DEFAULT'];
+      }
+      return {
+        A: [...DEFAULT_ABC_BIP.A],
+        B: [...DEFAULT_ABC_BIP.B],
+        C: [...DEFAULT_ABC_BIP.C]
+      };
+    }
+
+    function renderAbcQuickGrids() {
+      const gridA = document.getElementById('abcQuickGridA');
+      if (!gridA) return;
+
+      const bipKey = getActiveAbcBipKey();
+      const tiles = getAbcBipTiles(bipKey);
+      const labelEl = document.getElementById('abcActiveBipStudentLabel');
+      if (labelEl) {
+        if (bipKey !== 'DEFAULT') {
+          const stu = state.students.find(s => s.id === bipKey);
+          labelEl.textContent = stu ? `${stu.name} BIP` : 'Custom BIP';
+        } else {
+          labelEl.textContent = 'Classroom BIP';
+        }
+      }
+
+      const valA = document.getElementById('abcAntecedentInput')?.value.trim() || '';
+      const valB = document.getElementById('abcBehaviorInput')?.value.trim() || '';
+      const valC = document.getElementById('abcConsequenceInput')?.value.trim() || '';
+
+      const configs = [
+        {
+          cat: 'A',
+          containerId: 'abcQuickGridA',
+          items: tiles.A || DEFAULT_ABC_BIP.A,
+          currentVal: valA,
+          selectedCls: 'bg-[#d97d6a] text-white border-[#b55b49] font-bold shadow-xs',
+          idleCls: 'bg-[#fbf0ed]/80 hover:bg-[#fbf0ed] text-[#463f3a] border-[#ecc1b7] font-medium'
+        },
+        {
+          cat: 'B',
+          containerId: 'abcQuickGridB',
+          items: tiles.B || DEFAULT_ABC_BIP.B,
+          currentVal: valB,
+          selectedCls: 'bg-[#e8bf74] text-[#3d3834] border-[#c99e4e] font-bold shadow-xs',
+          idleCls: 'bg-[#fdf7ea]/90 hover:bg-[#fdf7ea] text-[#463f3a] border-[#f0d8a8] font-medium'
+        },
+        {
+          cat: 'C',
+          containerId: 'abcQuickGridC',
+          items: tiles.C || DEFAULT_ABC_BIP.C,
+          currentVal: valC,
+          selectedCls: 'bg-[#74937c] text-white border-[#56735d] font-bold shadow-xs',
+          idleCls: 'bg-[#e9f0ea]/80 hover:bg-[#e9f0ea] text-[#463f3a] border-[#c8d9cb] font-medium'
+        }
+      ];
+
+      configs.forEach(cfg => {
+        const el = document.getElementById(cfg.containerId);
+        if (!el) return;
+        el.innerHTML = cfg.items.map((label, idx) => {
+          const isSelected = cfg.currentVal.toLowerCase() === label.toLowerCase();
+          return `
+            <button type="button" onclick="tapAbcTile('${cfg.cat}', ${idx})" class="px-2 py-1.5 rounded-lg border text-[11px] leading-tight text-center transition cursor-pointer ${isSelected ? cfg.selectedCls : cfg.idleCls}">
+              ${escapeHtml(label)}
+            </button>
+          `;
+        }).join('');
+      });
+
+      updateAbcPreviewStrip();
+    }
+
+    function tapAbcTile(category, idx) {
+      const bipKey = getActiveAbcBipKey();
+      const tiles = getAbcBipTiles(bipKey);
+      const label = (tiles[category] || DEFAULT_ABC_BIP[category])[idx];
+      if (!label) return;
+
+      const inputMap = {
+        A: 'abcAntecedentInput',
+        B: 'abcBehaviorInput',
+        C: 'abcConsequenceInput'
+      };
+      const inputEl = document.getElementById(inputMap[category]);
+      if (!inputEl) return;
+
+      inputEl.value = inputEl.value.trim().toLowerCase() === label.toLowerCase() ? '' : label;
+      renderAbcQuickGrids();
+    }
+
+    function handleAbcCustomText(category, val) {
+      renderAbcQuickGrids();
+    }
+
+    function updateAbcPreviewStrip() {
+      const valA = document.getElementById('abcAntecedentInput')?.value.trim() || '';
+      const valB = document.getElementById('abcBehaviorInput')?.value.trim() || '';
+      const valC = document.getElementById('abcConsequenceInput')?.value.trim() || '';
+
+      const pA = document.getElementById('abcPreviewA');
+      const pB = document.getElementById('abcPreviewB');
+      const pC = document.getElementById('abcPreviewC');
+      if (pA) {
+        pA.textContent = valA || 'Tap trigger...';
+        pA.className = valA ? 'font-bold text-[#9e5b52]' : 'font-semibold text-stone-500';
+      }
+      if (pB) {
+        pB.textContent = valB || 'Tap behavior...';
+        pB.className = valB ? 'font-bold text-[#85622c]' : 'font-semibold text-stone-500';
+      }
+      if (pC) {
+        pC.textContent = valC || 'Tap response...';
+        pC.className = valC ? 'font-bold text-[#4e6b55]' : 'font-semibold text-stone-500';
+      }
+
+      const bA = document.getElementById('abcBadgeA');
+      const bB = document.getElementById('abcBadgeB');
+      const bC = document.getElementById('abcBadgeC');
+      if (bA) bA.textContent = valA || 'Tap';
+      if (bB) bB.textContent = valB || 'Tap';
+      if (bC) bC.textContent = valC || 'Tap';
+    }
+
+    function selectAbcIntensity(level) {
+      state.composer.abcIntensity = level;
+      const activeStyles = {
+        'Mild / Low': 'abc-int-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#74937c] bg-[#e9f0ea] text-[#4e6b55] cursor-pointer',
+        'Moderate': 'abc-int-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#e3c896] bg-[#fbf5e8] text-[#85622c] cursor-pointer',
+        'High / Escalated': 'abc-int-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#d97d6a] bg-[#fbf2ef] text-[#9e5b52] cursor-pointer'
+      };
+      document.querySelectorAll('.abc-int-btn').forEach(btn => {
+        const lvl = btn.dataset.intensity;
+        btn.className = lvl === level
+          ? activeStyles[lvl]
+          : 'abc-int-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[#e3d9cc] bg-[#fffdf9] text-stone-600 cursor-pointer';
+      });
+    }
+
+    function openAbcBipCustomizerModal() {
+      const defaultTarget = state.composer.studentIds.length === 1 ? state.composer.studentIds[0] : 'DEFAULT';
+      state.abcCustomizer.targetId = defaultTarget;
+      state.abcCustomizer.category = 'A';
+
+      const sel = document.getElementById('abcBipStudentSelect');
+      sel.innerHTML = `<option value="DEFAULT">Classroom Default BIP</option>` +
+        state.students.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (Custom BIP)</option>`).join('');
+      sel.value = defaultTarget;
+
+      switchAbcBipCategory('A');
+      const modal = document.getElementById('abcBipModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeAbcBipCustomizerModal() {
+      const modal = document.getElementById('abcBipModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      renderAbcQuickGrids();
+    }
+
+    function onAbcBipTargetChange(targetId) {
+      state.abcCustomizer.targetId = targetId;
+      renderAbcBipCustomizerItems();
+    }
+
+    function switchAbcBipCategory(cat) {
+      state.abcCustomizer.category = cat;
+      const styles = {
+        A: 'py-2 rounded-lg font-bold bg-[#d97d6a] text-white cursor-pointer',
+        B: 'py-2 rounded-lg font-bold bg-[#e8bf74] text-[#3d3834] cursor-pointer',
+        C: 'py-2 rounded-lg font-bold bg-[#74937c] text-white cursor-pointer'
+      };
+      ['A', 'B', 'C'].forEach(c => {
+        const btn = document.getElementById(`abcBipCatBtn-${c}`);
+        if (btn) btn.className = c === cat ? styles[c] : 'py-2 rounded-lg font-semibold text-stone-600 cursor-pointer';
+      });
+      renderAbcBipCustomizerItems();
+    }
+
+    function ensureMutableBipObject(targetId) {
+      if (!state.abcBipByStudent[targetId]) {
+        const base = getAbcBipTiles('DEFAULT');
+        state.abcBipByStudent[targetId] = {
+          A: [...base.A],
+          B: [...base.B],
+          C: [...base.C]
+        };
+      }
+      return state.abcBipByStudent[targetId];
+    }
+
+    function renderAbcBipCustomizerItems() {
+      const targetId = state.abcCustomizer.targetId;
+      const cat = state.abcCustomizer.category;
+      const tiles = getAbcBipTiles(targetId);
+      const items = tiles[cat] || [];
+      const list = document.getElementById('abcBipItemsList');
+
+      list.innerHTML = items.map((item, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-[#faf7f2] border border-[#e3d9cc] rounded-xl px-3 py-2 text-xs font-semibold text-[#463f3a]">
+          <span class="truncate">${escapeHtml(item)}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveAbcBipTag(${idx}, -1)" class="px-2 py-1 rounded-lg bg-[#fffdf9] border border-[#e3d9cc] text-[10px] cursor-pointer">↑</button>
+            <button type="button" onclick="moveAbcBipTag(${idx}, 1)" class="px-2 py-1 rounded-lg bg-[#fffdf9] border border-[#e3d9cc] text-[10px] cursor-pointer">↓</button>
+            <button type="button" onclick="removeAbcBipTag(${idx})" class="px-2 py-1 rounded-lg bg-[#fbf2ef] text-[#9e5b52] text-[10px] cursor-pointer">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addAbcBipTag() {
+      const input = document.getElementById('newAbcBipTagInput');
+      const val = input.value.trim();
+      if (!val) return;
+      const bip = ensureMutableBipObject(state.abcCustomizer.targetId);
+      bip[state.abcCustomizer.category].push(val);
+      input.value = '';
+      saveToStorage();
+      renderAbcBipCustomizerItems();
+      renderAbcQuickGrids();
+    }
+
+    function moveAbcBipTag(idx, dir) {
+      const bip = ensureMutableBipObject(state.abcCustomizer.targetId);
+      const arr = bip[state.abcCustomizer.category];
+      const target = idx + dir;
+      if (target < 0 || target >= arr.length) return;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      saveToStorage();
+      renderAbcBipCustomizerItems();
+      renderAbcQuickGrids();
+    }
+
+    function removeAbcBipTag(idx) {
+      const bip = ensureMutableBipObject(state.abcCustomizer.targetId);
+      const arr = bip[state.abcCustomizer.category];
+      if (arr.length <= 1) {
+        showToast('Keep at least 1 quick-tap tag.');
+        return;
+      }
+      arr.splice(idx, 1);
+      saveToStorage();
+      renderAbcBipCustomizerItems();
+      renderAbcQuickGrids();
+    }
+
+    function resetAbcBipToDefault() {
+      const targetId = state.abcCustomizer.targetId;
+      if (targetId === 'DEFAULT') {
+        state.abcBipByStudent['DEFAULT'] = {
+          A: [...DEFAULT_ABC_BIP.A],
+          B: [...DEFAULT_ABC_BIP.B],
+          C: [...DEFAULT_ABC_BIP.C]
+        };
+      } else {
+        delete state.abcBipByStudent[targetId];
+      }
+      saveToStorage();
+      renderAbcBipCustomizerItems();
+      renderAbcQuickGrids();
+      showToast('ABC quick-tap tiles reset to defaults');
     }
 
     // One-Tap Stems
@@ -2024,7 +2508,7 @@
         noteData.antecedent = antecedent;
         noteData.behavior = behavior;
         noteData.consequence = consequence;
-        noteData.intensity = document.getElementById('abcIntensitySelect').value;
+        noteData.intensity = state.composer.abcIntensity || 'Mild / Low';
         noteData.duration = document.getElementById('abcDurationInput').value.trim();
       } else if (mode === 'skill') {
         const skillNote = document.getElementById('skillNoteInput').value.trim();
@@ -2095,7 +2579,7 @@
         document.getElementById('abcAntecedentInput').value = note.antecedent || '';
         document.getElementById('abcBehaviorInput').value = note.behavior || '';
         document.getElementById('abcConsequenceInput').value = note.consequence || '';
-        document.getElementById('abcIntensitySelect').value = note.intensity || 'Mild / Low';
+        selectAbcIntensity(note.intensity || 'Mild / Low');
         document.getElementById('abcDurationInput').value = note.duration || '';
       } else if (note.type === 'skill') {
         selectPromptLevel(note.promptLevel || 'Independent');
@@ -2107,6 +2591,7 @@
       }
 
       renderComposerStudentChips();
+      renderAbcQuickGrids();
       renderCategoryTagChips();
       refreshIcons();
       document.getElementById('composerCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2123,6 +2608,7 @@
       document.getElementById('abcBehaviorInput').value = '';
       document.getElementById('abcConsequenceInput').value = '';
       document.getElementById('abcDurationInput').value = '';
+      selectAbcIntensity('Mild / Low');
       document.getElementById('skillScoreInput').value = '';
       document.getElementById('skillNoteInput').value = '';
       document.getElementById('contactNoteInput').value = '';
@@ -2133,6 +2619,7 @@
       state.composer.studentIds = state.selectedStudentId !== 'ALL' ? [state.selectedStudentId] : [];
       setDefaultComposerDateTime();
       renderComposerStudentChips();
+      renderAbcQuickGrids();
       renderCategoryTagChips();
     }
 
@@ -2774,7 +3261,8 @@
         students: state.students,
         notes: state.notes,
         tags: state.tags,
-        stems: state.stems
+        stems: state.stems,
+        abcBipByStudent: state.abcBipByStudent
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -2802,6 +3290,9 @@
           state.notes = parsed.notes;
           if (Array.isArray(parsed.tags) && parsed.tags.length > 0) state.tags = parsed.tags;
           if (Array.isArray(parsed.stems) && parsed.stems.length > 0) state.stems = parsed.stems;
+          if (parsed.abcBipByStudent && typeof parsed.abcBipByStudent === 'object') {
+            state.abcBipByStudent = parsed.abcBipByStudent;
+          }
           state.selectedStudentId = 'ALL';
           saveToStorage();
           closeSettingsModal();
@@ -2896,6 +3387,7 @@
     function lockScreen() {
       closeStudentModal();
       closeSettingsModal();
+      closeAbcBipCustomizerModal();
       closeConfirmDialog();
       lockState.isLocked = true;
       saveLockSettings();
